@@ -26,7 +26,7 @@ export function apply(ctx: Context, { state }: EntryRpc<State, Expose>) {
     ctx.on('webui/loader/service', (entry, name) => {
       if (name !== 'logger') return
       const full = ctx.manager.prefix + entry.id
-      return state.value.entryIds.includes(full)
+      if (state.value.entryIds.includes(full)) return true
     })
   })
 }

@@ -147,6 +147,5 @@ export interface Config {
 export function createClient(): Context {
   const root = new Context()
   root.client = new ClientService(root)
-  root.on('activity', data => !data)
   return root
 }

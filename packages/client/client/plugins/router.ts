@@ -14,7 +14,7 @@ declare module '@cordisjs/client' {
 
 declare module 'cordis' {
   interface Events {
-    'activity'(activity: Activity): boolean
+    'activity'(activity: Activity): true | undefined
   }
 }
 

@@ -37,7 +37,7 @@ declare module '@cordisjs/client' {
   }
 
   interface Events {
-    'webui/loader/service'(entry: EntryData, name: string): boolean | undefined
+    'webui/loader/service'(entry: EntryData, name: string): true | undefined
   }
 }
 

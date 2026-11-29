@@ -92,21 +92,24 @@ export namespace Notifier {
 class NotifierService extends Service {
   public store: Notifier[] = []
   public actions: Dict<() => void> = Object.create(null)
-  public entry?: Entry<NotifierService.Data>
+  public entry?: Entry<NotifierService.State, NotifierService.Expose>
 
   constructor(ctx: Context, public config: NotifierService.Config) {
     super(ctx, 'notifier')
 
     const self = this
     ctx.inject(['webui'], (ctx) => {
-      this.entry = ctx.webui.addEntry<NotifierService.Data>({
+      this.entry = ctx.webui.addEntry<NotifierService.State, NotifierService.Expose>({
         baseUrl: import.meta.url,
         source: '../client/index.ts',
         manifest: '../dist/manifest.json',
-      }, {
-        notifiers: [],
-        async button(id) {
-          return self.actions[id]?.()
+        state: {
+          notifiers: [],
+        },
+        expose: {
+          async button(id) {
+            return self.actions[id]?.()
+          },
         },
       })
     })
@@ -132,8 +135,11 @@ class NotifierService extends Service {
 }
 
 namespace NotifierService {
-  export interface Data {
+  export interface State {
     notifiers: Notifier.Data[]
+  }
+
+  export interface Expose {
     button(id: string): Promise<any>
   }
 

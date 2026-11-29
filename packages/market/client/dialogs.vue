@@ -8,21 +8,21 @@
 
 import { computed, provide } from 'vue'
 import { useRpc } from '@cordisjs/client'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 import DetailDialog from './detail.vue'
 import ConfirmDialog from './confirm.vue'
 import ManualDialog from './manual.vue'
 import { kActivePackage, kDependencies, kPackagesMap, kRefresh, kShowConfirm, kShowManual } from './context'
 import { activePackage, showConfirm, showManual } from './store'
 
-const data = useRpc<Data>()
+const { state, remote } = useRpc<State, Expose>()
 
-const market = computed(() => data.value?.market)
-const deps = computed(() => data.value?.dependencies ?? {})
+const market = computed(() => state.value.market)
+const deps = computed(() => state.value.dependencies)
 const packagesMap = computed(() => market.value?.data ?? {})
 
 function requestRefresh() {
-  data.value?.refresh()
+  remote.refresh().catch((error) => console.error(error))
 }
 
 provide(kActivePackage, activePackage)

@@ -19,7 +19,7 @@
 import { computed, ref, watch } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
 import { useAutoFocus } from '../utils'
-import type { Data } from '../../src'
+import type { Expose, State } from '../../src'
 
 const input = ref('')
 const inputEl = ref()
@@ -27,7 +27,7 @@ const inputEl = ref()
 const show = ref(false)
 const ctx = useContext()
 const router = useRouter()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const handleOpen = useAutoFocus(inputEl)
 
@@ -39,7 +39,7 @@ watch(createGroup, (value) => {
 })
 
 async function action() {
-  const id = await rpc.value!.createConfig({
+  const id = await remote.createConfig({
     name: '@cordisjs/group',
     parent: createGroup.value,
     label: input.value || undefined,

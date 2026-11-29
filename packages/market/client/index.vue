@@ -87,15 +87,15 @@ import { computed, nextTick, provide, ref, watch } from 'vue'
 import { message, useRoute, useRouter, useRpc } from '@cordisjs/client'
 import { getFiltered, hasFilter, kConfig, MarketFilter, MarketList, MarketSearch } from '@cordisjs/ui-market'
 import type { SearchObject } from '@cordisjs/registry'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 import ActionButton from './action.vue'
 import { kActivePackage, kDependencies, kPackagesMap, kRefresh, kShowConfirm, kShowManual } from './context'
 import { activePackage, showConfirm, showManual, storage } from './store'
 
-const data = useRpc<Data>()
+const { state, remote } = useRpc<State, Expose>()
 
-const market = computed(() => data.value?.market)
-const deps = computed(() => data.value?.dependencies ?? {})
+const market = computed(() => state.value.market)
+const deps = computed(() => state.value.dependencies)
 const packages = computed(() => Object.values(market.value?.data ?? {}))
 const packagesMap = computed(() => market.value?.data ?? {})
 const packageCount = computed(() => packages.value.length)
@@ -128,7 +128,7 @@ watch(prompt, (value) => {
 const pendingCount = computed(() => Object.keys(storage.value.override).length)
 
 function requestRefresh() {
-  data.value?.refresh()
+  remote.refresh().catch((error) => console.error(error))
 }
 
 provide(kActivePackage, activePackage)
@@ -192,7 +192,7 @@ function refresh() {
   if (market.value?.loading) return
   userTriggered.value = true
   justRefreshed.value = false
-  data.value?.refresh()
+  requestRefresh()
 }
 
 function setupFocusTracking() {

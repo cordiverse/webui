@@ -57,11 +57,14 @@ export interface ServiceData {
   global: Dict<Provider>
 }
 
-export interface Data {
+export interface State {
   entries: EntryData[]
   packages: Dict<LocalObject>
   services: Dict<ServiceData>
   prefix: string
+}
+
+export interface Expose {
   listConfig(): EntryData[]
   createConfig(options: Omit<EntryOptions, 'id'> & EntryLocation): Promise<string>
   updateConfig(options: Omit<EntryOptions, 'name'> & EntryLocation): Promise<void>
@@ -90,7 +93,7 @@ export interface EntryLocation {
 export abstract class Manager extends Service {
   static name = 'manager'
 
-  public entry?: ClientEntry<Data>
+  public entry?: ClientEntry<State, Expose>
 
   protected packages: Dict<LocalObject> = Object.create(null)
 
@@ -168,77 +171,80 @@ export abstract class Manager extends Service {
 
   @Inject('webui')
   injectWebUI() {
-    this.entry = this.ctx.webui.addEntry({
+    this.entry = this.ctx.webui.addEntry<State, Expose>({
       baseUrl: import.meta.url,
       source: '../client/index.ts',
       manifest: '../dist/manifest.json',
       routes: ['/plugins{/*id}'],
-    }, {
-      entries: this.getEntries(),
-      packages: this.packages,
-      services: this.getServices(),
-      prefix: this.rootPrefix,
-      listConfig: () => this.getEntries(),
-      createConfig: async (options) => {
-        const { parent, position, ...rest } = options
-        return this.rootTree.create(rest, parent, position)
+      state: {
+        entries: this.getEntries(),
+        packages: this.packages,
+        services: this.getServices(),
+        prefix: this.rootPrefix,
       },
-      updateConfig: async (options) => {
-        const { id, parent, position, ...rest } = options
-        this.rootTree.update(id, rest, parent, position)
-      },
-      removeConfig: async (options) => {
-        this.rootTree.remove(options.id)
-      },
-      evalConfig: async ({ id, expr, schema }) => {
-        const entry = this.rootTree.resolve(id)
-        schema = z(schema)
-        let value: any
-        try {
-          value = entry.evaluate(expr)
-        } catch (error) {
-          if (error instanceof SyntaxError) return { error: 'syntax' }
-          return { error: 'evaluation' }
-        }
-        try {
-          value = schema(value)
-        } catch (error) {
-          return { error: 'validation' }
-        }
-        try {
-          JSON.stringify(value)
-        } catch (error) {
-          return { error: 'serialization' }
-        }
-        return { value }
-      },
-      listDependencies: () => this.getDependencies(),
-      listPackages: () => this.getPackages(),
-      getPackageRuntime: async ({ name }) => {
-        let runtime = this.packages[name]?.runtime
-        if (runtime !== undefined) return runtime
-        runtime = await this.parseExports(name)
-        if (this.packages[name]) {
-          this.packages[name].runtime = runtime
-          this.flushPackage(name)
-        }
-        return runtime
-      },
-      getPackageReadme: async ({ name, locale }) => {
-        const files = this.packages[name]?._readmeFiles
-        if (!files) return null
-        if (!files[locale]) return null
-        if (typeof files[locale] === 'string') {
-          files[locale] = readFile(files[locale], 'utf8')
-          files[locale].then((content) => {
-            if (this.packages[name]?._readmeFiles !== files) return
-            this.packages[name].readme![locale] = content
+      expose: {
+        listConfig: () => this.getEntries(),
+        createConfig: async (options) => {
+          const { parent, position, ...rest } = options
+          return this.rootTree.create(rest, parent, position)
+        },
+        updateConfig: async (options) => {
+          const { id, parent, position, ...rest } = options
+          this.rootTree.update(id, rest, parent, position)
+        },
+        removeConfig: async (options) => {
+          this.rootTree.remove(options.id)
+        },
+        evalConfig: async ({ id, expr, schema }) => {
+          const entry = this.rootTree.resolve(id)
+          schema = z(schema)
+          let value: any
+          try {
+            value = entry.evaluate(expr)
+          } catch (error) {
+            if (error instanceof SyntaxError) return { error: 'syntax' }
+            return { error: 'evaluation' }
+          }
+          try {
+            value = schema(value)
+          } catch (error) {
+            return { error: 'validation' }
+          }
+          try {
+            JSON.stringify(value)
+          } catch (error) {
+            return { error: 'serialization' }
+          }
+          return { value }
+        },
+        listDependencies: () => this.getDependencies(),
+        listPackages: () => this.getPackages(),
+        getPackageRuntime: async ({ name }) => {
+          let runtime = this.packages[name]?.runtime
+          if (runtime !== undefined) return runtime
+          runtime = await this.parseExports(name)
+          if (this.packages[name]) {
+            this.packages[name].runtime = runtime
             this.flushPackage(name)
-          })
-        }
-        return files[locale]
+          }
+          return runtime
+        },
+        getPackageReadme: async ({ name, locale }) => {
+          const files = this.packages[name]?._readmeFiles
+          if (!files) return null
+          if (!files[locale]) return null
+          if (typeof files[locale] === 'string') {
+            files[locale] = readFile(files[locale], 'utf8')
+            files[locale].then((content) => {
+              if (this.packages[name]?._readmeFiles !== files) return
+              this.packages[name].readme![locale] = content
+              this.flushPackage(name)
+            })
+          }
+          return files[locale]
+        },
+        listServices: async () => this.getServices(),
       },
-      listServices: async () => this.getServices(),
     })
 
     // kick off package scan; results will arrive via flushPackage

@@ -1,6 +1,5 @@
-import { Context } from '@cordisjs/client'
-import { Ref } from 'vue'
-import type { Data } from '../src'
+import { Context, type EntryRpc } from '@cordisjs/client'
+import type { Expose, State } from '../src'
 import Logs from './index.vue'
 import LoaderIntercept from './loader-intercept.vue'
 import './index.scss'
@@ -8,7 +7,7 @@ import './icons'
 
 export const inject = ['manager']
 
-export function apply(ctx: Context, data: Ref<Data>) {
+export function apply(ctx: Context, { state }: EntryRpc<State, Expose>) {
   ctx.client.router.page({
     path: '/logs',
     name: '日志',
@@ -27,7 +26,7 @@ export function apply(ctx: Context, data: Ref<Data>) {
     ctx.on('webui/loader/service', (entry, name) => {
       if (name !== 'logger') return
       const full = ctx.manager.prefix + entry.id
-      return data.value?.entryIds?.includes(full) ?? false
+      return state.value.entryIds.includes(full)
     })
   })
 }

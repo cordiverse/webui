@@ -5,7 +5,7 @@ import { Schema } from '@cordisjs/client'
 
 import Tree from '../client/components/tree.vue'
 import { mountWithManager, type MountResult } from './helpers/mount.ts'
-import type { Data, EntryData, LocalObject } from '../src/index.ts'
+import type { State, EntryData, LocalObject } from '../src/index.ts'
 
 let mounted: MountResult<any> | undefined
 
@@ -28,7 +28,7 @@ function pkg(name: string, extra: Partial<LocalObject> = {}): LocalObject {
   } as LocalObject
 }
 
-function makeData(local: Partial<LocalObject>, entryPatch: Partial<EntryData> = {}): Data {
+function makeData(local: Partial<LocalObject>, entryPatch: Partial<EntryData> = {}): State {
   return {
     entries: [entry({ id: 'e1', name: '@cordisjs/foo', ...entryPatch })],
     packages: {
@@ -39,8 +39,8 @@ function makeData(local: Partial<LocalObject>, entryPatch: Partial<EntryData> = 
   }
 }
 
-async function getTabs(data: Data) {
-  mounted = await mountWithManager(Tree, { data })
+async function getTabs(data: State) {
+  mounted = await mountWithManager(Tree, { state: data })
   return [...mounted.manager.getRoutes(data.entries[0])].map((r) => r.label)
 }
 

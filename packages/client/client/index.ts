@@ -10,9 +10,8 @@ import RouterService from './plugins/router'
 import SettingService from './plugins/setting'
 import ThemeService from './plugins/theme'
 import RpcService from './plugins/rpc'
-import HostService from './plugins/host'
 import { kContext } from './context'
-import type { LoadState } from './plugins/loader'
+import type { EntryRpc, LoadState } from './plugins/loader'
 import type { WebSocket as AbstractWebSocket } from '@cordisjs/webui'
 import install from './components'
 
@@ -31,7 +30,6 @@ export class ClientService extends Service {
   public setting: SettingService
   public theme: ThemeService
   public rpc: RpcService
-  public host: HostService
 
   public socket: Ref<AbstractWebSocket | undefined> = ref()
 
@@ -42,6 +40,7 @@ export class ClientService extends Service {
 
     // Initialize root-level properties for client
     ctx[Context.root]['$entry'] = undefined as LoadState | undefined
+    ctx[Context.root]['$rpc'] = undefined as EntryRpc | undefined
 
     // Create Vue app
     this.app = createApp(defineComponent({
@@ -60,7 +59,6 @@ export class ClientService extends Service {
     this.setting = new SettingService(ctx)
     this.theme = new ThemeService(ctx)
     this.rpc = new RpcService(ctx)
-    this.host = new HostService(ctx)
 
     // Vue reactivity tracking for services
     const store = this._store
@@ -127,7 +125,6 @@ export class ClientService extends Service {
 }
 
 export * from './plugins/action'
-export * from './plugins/host'
 export * from './plugins/loader'
 export { RpcError } from './plugins/rpc'
 export * from './plugins/router'

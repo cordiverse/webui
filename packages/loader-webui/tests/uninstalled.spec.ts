@@ -5,7 +5,7 @@ import { nextTick } from 'vue'
 
 import Index from '../client/components/index.vue'
 import { mountWithManager, type MountResult } from './helpers/mount.ts'
-import type { Data, EntryData, LocalObject } from '../src/index.ts'
+import type { State, EntryData, LocalObject } from '../src/index.ts'
 
 let mounted: MountResult<any> | undefined
 
@@ -28,7 +28,7 @@ function pkg(name: string, extra: Partial<LocalObject> = {}): LocalObject {
   } as LocalObject
 }
 
-function makeData(entries: EntryData[], packages: Record<string, LocalObject> = {}): Data {
+function makeData(entries: EntryData[], packages: Record<string, LocalObject> = {}): State {
   return { entries, packages, services: {}, prefix: '' }
 }
 
@@ -37,7 +37,7 @@ describe('loader-webui overview — uninstalled plugin', () => {
     const data = makeData([
       entry({ id: 'e1', name: '@scope/unknown-plugin' }),
     ])
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/e1' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/e1' })
     await nextTick()
 
     const text = mounted.wrapper.text()
@@ -49,7 +49,7 @@ describe('loader-webui overview — uninstalled plugin', () => {
     const data = makeData([
       entry({ id: 'e1', name: '@scope/unknown-plugin' }),
     ])
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/e1' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/e1' })
     await nextTick()
 
     const text = mounted.wrapper.text()
@@ -61,7 +61,7 @@ describe('loader-webui overview — uninstalled plugin', () => {
     const data = makeData([
       entry({ id: 'e1', name: '@scope/unknown-plugin' }),
     ])
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/e1' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/e1' })
     await nextTick()
 
     const currentEntry = mounted.manager.currentEntry!
@@ -75,7 +75,7 @@ describe('loader-webui overview — uninstalled plugin', () => {
     ], {
       '@cordisjs/echo': pkg('@cordisjs/echo'),
     })
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/e1' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/e1' })
     await nextTick()
 
     expect(mounted.wrapper.text()).not.toContain('此插件尚未安装')
@@ -89,12 +89,12 @@ describe('loader-webui overview — uninstalled plugin', () => {
       '@cordisjs/echo': pkg('@cordisjs/echo'),
     })
 
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/missing' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/missing' })
     await nextTick()
     expect(mounted.wrapper.text()).toContain('此插件尚未安装')
     await mounted.cleanup()
 
-    mounted = await mountWithManager(Index, { data, initialRoute: '/plugins/ok' })
+    mounted = await mountWithManager(Index, { state: data, initialRoute: '/plugins/ok' })
     await nextTick()
     expect(mounted.wrapper.text()).not.toContain('此插件尚未安装')
   })

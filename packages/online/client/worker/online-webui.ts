@@ -33,8 +33,8 @@ export class OnlineWebUI extends WebUI {
     this.accept(this.config.socket)
   }
 
-  override addEntry<T extends object = never>(files: Entry.Files, data?: T) {
-    return super.addEntry({ modulePath: '', ...files }, data)
+  override addEntry<S extends object = never, E extends object = never>(options: Entry.Options<S, E>) {
+    return super.addEntry({ modulePath: '', ...options })
   }
 
   getEntryFiles(entry: Entry): string[] {

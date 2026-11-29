@@ -26,7 +26,7 @@
       <!-- implements -->
       <k-slot-item :order="800">
         <template v-for="name in env.impl" :key="name">
-          <k-comment v-if="name in ctx.manager.data.value.services && !isActive" type="warning">
+          <k-comment v-if="name in ctx.manager.state.value.services && !isActive" type="warning">
             <p>此插件将会提供 {{ name }} 服务，但此服务已被其他插件实现。</p>
           </k-comment>
           <k-comment v-else :type="isActive ? 'success' : 'primary'">
@@ -82,7 +82,7 @@ const router = useRouter()
 const tt = useI18nText()
 
 const current = computed(() => ctx.manager.currentEntry)
-const local = computed(() => ctx.manager.data.value.packages[current.value?.name!])
+const local = computed(() => ctx.manager.state.value.packages[current.value?.name!])
 const change = computed(() => ctx.manager.changes[current.value?.id!])
 const env = computed(() => ctx.manager.getEnvInfo(current.value)!)
 const isActive = computed(() => current.value?.state === FiberState.ACTIVE)

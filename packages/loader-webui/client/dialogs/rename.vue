@@ -19,13 +19,13 @@
 import { computed, ref, watch } from 'vue'
 import { useContext, useRpc } from '@cordisjs/client'
 import { useAutoFocus } from '../utils'
-import type { Data } from '../../src'
+import type { Expose, State } from '../../src'
 
 const input = ref('')
 const inputEl = ref()
 const show = ref(false)
 const ctx = useContext()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const handleOpen = useAutoFocus(inputEl)
 
@@ -46,7 +46,7 @@ async function renameItem() {
   show.value = false
   const label = !input.value || input.value === getDefault() ? null : input.value
   ctx.manager.dialogRename!.label = label
-  await rpc.value!.updateConfig({
+  await remote.updateConfig({
     id: ctx.manager.dialogRename!.id,
     label,
   })

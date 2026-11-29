@@ -18,8 +18,11 @@ export interface TableInfo {
   fields: FieldInfo[]
 }
 
-export interface Data {
+export interface State {
   tables: TableInfo[]
+}
+
+export interface Expose {
   query(args: QueryArgs): Promise<QueryResult>
   update(args: UpdateArgs): Promise<void>
 }
@@ -100,63 +103,66 @@ export function apply(ctx: Context, config: Config) {
     return tables
   }
 
-  const entry = ctx.webui.addEntry<Data>({
+  const entry = ctx.webui.addEntry<State, Expose>({
     baseUrl: import.meta.url,
     source: '../client/index.ts',
     manifest: '../dist/manifest.json',
     routes: ['/database'],
-  }, {
-    tables: buildTables(),
-    async query({ table, limit, offset, sort }) {
-      const model = ctx.model
-      if (!model.tables[table]) {
-        throw new Error(`unknown table: ${table}`)
-      }
-      const cursor: any = {
-        limit: Math.max(1, Math.min(limit | 0, 1000)),
-        offset: Math.max(0, offset | 0),
-      }
-      if (sort?.field) {
-        cursor.sort = { [sort.field]: sort.direction === 'desc' ? 'desc' : 'asc' }
-      }
-      const rows = await (model.get as any)(table, {}, cursor)
-      const stats = await model.stats().catch(() => ({ tables: {} as Record<string, { count: number; size: number }> }))
-      const total = stats.tables?.[table]?.count ?? rows.length
-      const codec = new Codec(model.types)
-      const fields = Object.entries<any>(model.tables[table].fields).filter(([, field]) => field && !field.relation)
-      return {
-        rows: rows.map((row: any) => Object.fromEntries(fields.map(([name, field]) => {
-          return [name, codec.encode(getPath(row, name), field.type)]
-        }))),
-        total,
-      }
+    state: {
+      tables: buildTables(),
     },
-    async update({ table, where, field, value }) {
-      const model = ctx.model
-      const m = model.tables[table]
-      if (!m) throw new Error(`unknown table: ${table}`)
-      const primary = ([] as string[]).concat(m.primary ?? [])
-      if (!primary.length) throw new Error(`table "${table}" has no primary key, cannot update`)
-      // conditions other than the primary keys are passed to the database unchanged
-      const codec = new Codec(model.types)
-      const query: Record<string, unknown> = { ...where }
-      for (const key of primary) {
-        if (where[key] === undefined || where[key] === null) {
-          throw new Error(`missing primary key: ${key}`)
+    expose: {
+      async query({ table, limit, offset, sort }) {
+        const model = ctx.model
+        if (!model.tables[table]) {
+          throw new Error(`unknown table: ${table}`)
         }
-        query[key] = codec.decode(where[key], m.fields[key]?.type, key)
-      }
-      const meta = m.fields?.[field]
-      if (!meta) throw new Error(`unknown field: ${field}`)
-      if (primary.includes(field)) throw new Error(`cannot modify primary key: ${field}`)
-      if (meta.relation) throw new Error(`cannot modify relation field: ${field}`)
-      if (String(meta.deftype ?? meta.type) === 'expr') {
-        throw new Error(`cannot modify computed field: ${field}`)
-      }
-      const result = await (model.set as any)(table, query, { [field]: codec.decode(value, meta.type, field) })
-      if (!result || (result.matched ?? 0) === 0) {
-        throw new Error('no rows matched')
-      }
+        const cursor: any = {
+          limit: Math.max(1, Math.min(limit | 0, 1000)),
+          offset: Math.max(0, offset | 0),
+        }
+        if (sort?.field) {
+          cursor.sort = { [sort.field]: sort.direction === 'desc' ? 'desc' : 'asc' }
+        }
+        const rows = await (model.get as any)(table, {}, cursor)
+        const stats = await model.stats().catch(() => ({ tables: {} as Record<string, { count: number; size: number }> }))
+        const total = stats.tables?.[table]?.count ?? rows.length
+        const codec = new Codec(model.types)
+        const fields = Object.entries<any>(model.tables[table].fields).filter(([, field]) => field && !field.relation)
+        return {
+          rows: rows.map((row: any) => Object.fromEntries(fields.map(([name, field]) => {
+            return [name, codec.encode(getPath(row, name), field.type)]
+          }))),
+          total,
+        }
+      },
+      async update({ table, where, field, value }) {
+        const model = ctx.model
+        const m = model.tables[table]
+        if (!m) throw new Error(`unknown table: ${table}`)
+        const primary = ([] as string[]).concat(m.primary ?? [])
+        if (!primary.length) throw new Error(`table "${table}" has no primary key, cannot update`)
+        // conditions other than the primary keys are passed to the database unchanged
+        const codec = new Codec(model.types)
+        const query: Record<string, unknown> = { ...where }
+        for (const key of primary) {
+          if (where[key] === undefined || where[key] === null) {
+            throw new Error(`missing primary key: ${key}`)
+          }
+          query[key] = codec.decode(where[key], m.fields[key]?.type, key)
+        }
+        const meta = m.fields?.[field]
+        if (!meta) throw new Error(`unknown field: ${field}`)
+        if (primary.includes(field)) throw new Error(`cannot modify primary key: ${field}`)
+        if (meta.relation) throw new Error(`cannot modify relation field: ${field}`)
+        if (String(meta.deftype ?? meta.type) === 'expr') {
+          throw new Error(`cannot modify computed field: ${field}`)
+        }
+        const result = await (model.set as any)(table, query, { [field]: codec.decode(value, meta.type, field) })
+        if (!result || (result.matched ?? 0) === 0) {
+          throw new Error('no rows matched')
+        }
+      },
     },
   })
 

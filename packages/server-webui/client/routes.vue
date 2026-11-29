@@ -2,7 +2,7 @@
   <k-layout>
     <template #header>
       <span class="crumb">Routes</span>
-      <span class="crumb-sub" v-if="data">
+      <span class="crumb-sub" v-if="state">
         {{ routes.length }} routes · {{ stats.requestsLastHour }} req/h
       </span>
     </template>
@@ -73,13 +73,13 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { type TableColumn, useContext, useRpc } from '@cordisjs/client'
 import type {} from '@cordisjs/loader-webui/client'
-import type { Data, ServerRoute } from '../src'
+import type { Expose, ServerRoute, State } from '../src'
 import { formatDuration, methodClass, statusClass } from './utils'
 
 const ctx = useContext()
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
-const routes = computed<ServerRoute[]>(() => Object.values(data.value?.routes ?? {}))
+const routes = computed<ServerRoute[]>(() => Object.values(state.value?.routes ?? {}))
 
 const columns: TableColumn[] = [
   { label: 'Method', align: 'center', width: 100 },
@@ -98,7 +98,7 @@ onUnmounted(() => clearInterval(tick))
 
 const stats = computed(() => {
   const horizon = now.value - 3600_000
-  const requests = data.value?.requests ?? []
+  const requests = state.value?.requests ?? []
   let count = 0
   let errors = 0
   let totalLatency = 0

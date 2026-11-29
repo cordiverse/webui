@@ -149,7 +149,7 @@ describe('ready signal tracks pending module loads', () => {
     // module-task Promise.all resolves on the next microtask. After flushing
     // microtasks the counter has been bumped +1 then -1; ready is balanced
     // back to true.
-    harness.ctx.webui.addEntry({ baseUrl: '', manifest: '' } as any, { x: 1 })
+    harness.ctx.webui.addEntry({ baseUrl: '', manifest: '', state: { x: 1 } })
     await flush()
     expect(harness.ctx.client.loader.ready.value).toBe(true)
   })

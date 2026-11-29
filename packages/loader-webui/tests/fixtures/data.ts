@@ -1,4 +1,4 @@
-import type { Data, EntryData, LocalObject } from '../../src/index.ts'
+import type { State, EntryData, LocalObject } from '../../src/index.ts'
 
 type EntryInput = Partial<EntryData> & { id: string; name: string }
 
@@ -21,7 +21,7 @@ function pkg(name: string, extra: Partial<LocalObject> = {}): LocalObject {
   } as LocalObject
 }
 
-function base(): Data {
+function base(): State {
   return {
     entries: [],
     packages: {},
@@ -30,9 +30,9 @@ function base(): Data {
   }
 }
 
-export const emptyData: Data = base()
+export const emptyData: State = base()
 
-export const singlePlugin: Data = {
+export const singlePlugin: State = {
   ...base(),
   entries: [
     entry({ id: 'e1', name: '@cordisjs/echo', position: 0 }),
@@ -43,7 +43,7 @@ export const singlePlugin: Data = {
 }
 
 // Two sibling plugins plus one disabled plugin, flat.
-export const flatList: Data = {
+export const flatList: State = {
   ...base(),
   entries: [
     entry({ id: 'e1', name: '@cordisjs/echo', position: 0 }),
@@ -58,7 +58,7 @@ export const flatList: Data = {
 }
 
 // A group with two children; group is expanded (collapse !== true).
-export const nestedGroup: Data = {
+export const nestedGroup: State = {
   ...base(),
   entries: [
     entry({ id: 'g1', name: '@cordisjs/group', position: 0, isGroup: true, collapse: null }),
@@ -76,7 +76,7 @@ export const nestedGroup: Data = {
 
 // An entry whose `name` is not present in `packages` → tree should tag it
 // `.not-found`.
-export const missingPackage: Data = {
+export const missingPackage: State = {
   ...base(),
   entries: [
     entry({ id: 'ok', name: '@cordisjs/echo', position: 0 }),
@@ -89,7 +89,7 @@ export const missingPackage: Data = {
 
 // Contains one of the coreDeps — Manager.hasCoreDeps should return true for it,
 // which disables the remove/toggle menu items.
-export const withCoreDep: Data = {
+export const withCoreDep: State = {
   ...base(),
   entries: [
     entry({ id: 'webui', name: '@cordisjs/webui', position: 0 }),
@@ -102,7 +102,7 @@ export const withCoreDep: Data = {
 }
 
 // A collapsed group — subtree should not render children by default.
-export const collapsedGroup: Data = {
+export const collapsedGroup: State = {
   ...base(),
   entries: [
     entry({ id: 'g1', name: '@cordisjs/group', position: 0, isGroup: true, collapse: true }),

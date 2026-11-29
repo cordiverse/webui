@@ -34,20 +34,20 @@
 
 import { computed } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
-import type { Data, SearchObject } from '../src'
+import type { Expose, SearchObject, State } from '../src'
 import { activePackage } from './store'
 
 const props = defineProps<{ env: any }>()
 
 const ctx = useContext()
 const router = useRouter()
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
 const marketObjects = computed<SearchObject[]>(() => {
-  return Object.values(data.value?.market?.data ?? {})
+  return Object.values(state.value.market?.data ?? {})
 })
 
-const localPackages = computed(() => ctx.manager?.data?.value?.packages ?? {})
+const localPackages = computed(() => ctx.manager?.state.value.packages ?? {})
 
 function candidates(serviceName: string): string[] {
   const seen = new Set<string>()

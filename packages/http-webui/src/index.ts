@@ -25,10 +25,13 @@ export interface HistoryEntry {
   wsStatus?: 'connecting' | 'open' | 'closed' | 'error'
 }
 
-export interface Data {
+export interface State {
   history: HistoryEntry[]
   limit: number
   proxyBaseUrl: string
+}
+
+export interface Expose {
   clear(): Promise<void>
 }
 
@@ -92,19 +95,22 @@ export async function apply(ctx: Context, config: Config) {
     requestHeaders: Object.fromEntries(UPSTREAM_HEADERS.map(name => [name, 'upstream-' + name])),
   })
 
-  const entry = ctx.webui.addEntry<Data>({
+  const entry = ctx.webui.addEntry<State, Expose>({
     baseUrl: import.meta.url,
     source: '../client/index.ts',
     manifest: '../dist/manifest.json',
     routes: ['/http/compose', '/http/history'],
-  }, {
-    history: [],
-    limit: config.historyLimit,
-    proxyBaseUrl: proxy.std.server.publicUrl,
-    async clear() {
-      entry.mutate((d) => {
-        d.history.length = 0
-      })
+    state: {
+      history: [],
+      limit: config.historyLimit,
+      proxyBaseUrl: proxy.std.server.publicUrl,
+    },
+    expose: {
+      async clear() {
+        entry.mutate((d) => {
+          d.history.length = 0
+        })
+      },
     },
   })
 

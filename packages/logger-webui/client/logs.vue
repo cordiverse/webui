@@ -38,7 +38,7 @@ import { Time, useContext, useRpc, VirtualList } from '@cordisjs/client'
 import type {} from '@cordisjs/loader-webui/client'
 import { AnsiUp } from 'ansi_up'
 import type { Message } from 'cordis'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 
 // Inlined from `Logger.code` to avoid bundling all of cordis core in the browser.
 const c16 = [6, 2, 3, 4, 5, 1]
@@ -72,7 +72,7 @@ const props = defineProps<{
 }>()
 
 const ctx = useContext()
-const data = useRpc<Data>()
+const { state, remote } = useRpc<State, Expose>()
 const history = ref<Message[]>([])
 const exhausted = ref(false)
 
@@ -99,15 +99,15 @@ function renderLine(message: Message) {
 }
 
 const logs = computed(() => {
-  const all = [...history.value, ...(data.value?.messages ?? [])]
+  const all = [...history.value, ...(state.value?.messages ?? [])]
   return all.filter(message => !props.filter || props.filter(message))
 })
 
 async function onTop() {
   if (!props.showHistory || exhausted.value) return
-  const cursor = (history.value[0] ?? data.value?.messages?.[0])?.id
+  const cursor = (history.value[0] ?? state.value?.messages?.[0])?.id
   if (!cursor) return
-  const page = await data.value!.read({ before: cursor, limit: 500 })
+  const page = await remote.read({ before: cursor, limit: 500 })
   if (!page.length) {
     exhausted.value = true
     return

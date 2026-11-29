@@ -44,14 +44,14 @@
 import { computed } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
 import { getStatusClass } from '../utils'
-import { Data, EntryData } from '../../src'
+import { EntryData, Expose, State } from '../../src'
 
 const ctx = useContext()
 const router = useRouter()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 const plugins = computed(() => ctx.manager.plugins.value)
 
-const local = computed(() => ctx.manager.data.value.packages[ctx.manager.dialogFork!])
+const local = computed(() => ctx.manager.state.value.packages[ctx.manager.dialogFork!])
 
 function getLabel(data: EntryData) {
   return `${data.label ? `${data.label} ` : ''}[${data.id}]`
@@ -68,7 +68,7 @@ function getFullPath(data: EntryData) {
 
 async function configure(id?: string) {
   if (!id) {
-    id = await rpc.value!.createConfig({
+    id = await remote.createConfig({
       name: ctx.manager.dialogFork!,
       disabled: true,
     })

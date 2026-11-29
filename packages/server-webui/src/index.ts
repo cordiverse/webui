@@ -30,7 +30,7 @@ export interface ServerRequest {
   plugin?: string
 }
 
-export interface Data {
+export interface State {
   listening: boolean
   host: string
   port: number
@@ -38,6 +38,9 @@ export interface Data {
   routes: Record<string, ServerRoute>
   requests: ServerRequest[]
   requestLimit: number
+}
+
+export interface Expose {
   clear(): Promise<void>
 }
 
@@ -112,31 +115,34 @@ export function apply(ctx: Context, config: Config) {
     return out
   }
 
-  const entry = ctx.webui.addEntry<Data>({
+  const entry = ctx.webui.addEntry<State, Expose>({
     baseUrl: import.meta.url,
     source: '../client/index.ts',
     manifest: '../dist/manifest.json',
     routes: ['/server/routes', '/server/requests'],
-  }, {
-    listening: Boolean(server.host && server.port),
-    host: server.host ?? '',
-    port: server.port ?? 0,
-    baseUrl: server.publicUrl ?? '',
-    routes: collectRoutes({}),
-    requests: [],
-    requestLimit: config.requestLimit,
-    async clear() {
-      entry.mutate((d) => {
-        d.requests.length = 0
-        for (const key in d.routes) {
-          const r = d.routes[key]
-          if (r.requests === 0 && r.totalLatency === 0 && r.avgLatency === 0 && r.lastStatus === undefined) continue
-          r.requests = 0
-          r.totalLatency = 0
-          r.avgLatency = 0
-          r.lastStatus = undefined
-        }
-      })
+    state: {
+      listening: Boolean(server.host && server.port),
+      host: server.host ?? '',
+      port: server.port ?? 0,
+      baseUrl: server.publicUrl ?? '',
+      routes: collectRoutes({}),
+      requests: [],
+      requestLimit: config.requestLimit,
+    },
+    expose: {
+      async clear() {
+        entry.mutate((d) => {
+          d.requests.length = 0
+          for (const key in d.routes) {
+            const r = d.routes[key]
+            if (r.requests === 0 && r.totalLatency === 0 && r.avgLatency === 0 && r.lastStatus === undefined) continue
+            r.requests = 0
+            r.totalLatency = 0
+            r.avgLatency = 0
+            r.lastStatus = undefined
+          }
+        })
+      },
     },
   })
 
@@ -155,7 +161,7 @@ export function apply(ctx: Context, config: Config) {
 
   // Keyed-diff routes so unchanged entries don't produce any delta.
   const refreshRoutes = ctx.debounce(() => {
-    const next = collectRoutes(entry.data.routes)
+    const next = collectRoutes(entry.state.routes)
     entry.mutate((d) => {
       // remove routes that disappeared
       for (const key of Object.keys(d.routes)) {

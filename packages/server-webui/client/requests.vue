@@ -2,8 +2,8 @@
   <k-layout>
     <template #header>
       <span class="crumb">Requests</span>
-      <span class="crumb-sub" v-if="data">
-        {{ data.requests.length }} / {{ data.requestLimit }} requests
+      <span class="crumb-sub" v-if="state">
+        {{ state.requests.length }} / {{ state.requestLimit }} requests
       </span>
     </template>
 
@@ -96,11 +96,11 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { type TableColumn, useRpc } from '@cordisjs/client'
 import SizePair from './size-pair.vue'
-import type { Data, ServerRequest } from '../src'
+import type { Expose, ServerRequest, State } from '../src'
 import { formatDuration, formatTime, methodClass, statusClass } from './utils'
 
-const data = useRpc<Data>()
-const requests = computed(() => data.value?.requests ?? [])
+const { state, remote } = useRpc<State, Expose>()
+const requests = computed(() => state.value?.requests ?? [])
 
 // Live "now" for ticking duration of pending WS connections
 const now = ref(Date.now())
@@ -153,8 +153,8 @@ function displayDuration(req: ServerRequest) {
   return formatDuration(ms)
 }
 
-function clearRequests() {
-  data.value?.clear()
+async function clearRequests() {
+  await remote.clear()
 }
 
 </script>

@@ -63,13 +63,13 @@ import { message, useInject, useRpc } from '@cordisjs/client'
 import type { Dict } from 'cosmokit'
 import { kDependencies, kRefresh, kShowConfirm } from './context'
 import { storage } from './store'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 
 const show = inject(kShowConfirm)!
 const deps = inject(kDependencies)!
 const requestRefresh = inject(kRefresh)!
 const manager = useInject('manager')
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const busy = ref(false)
 
@@ -102,7 +102,7 @@ async function apply() {
     }
   }
   try {
-    const code = await rpc.value!.install(payload)
+    const code = await remote.install(payload)
     if (code) {
       message({ message: '安装失败, 请查看控制台日志', type: 'error' })
       return

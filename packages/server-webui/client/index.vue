@@ -2,14 +2,14 @@
   <k-layout>
     <template #header>
       <span class="crumb">Server</span>
-      <span class="self-url" v-if="data?.baseUrl">{{ data.baseUrl }}</span>
+      <span class="self-url" v-if="state.baseUrl">{{ state.baseUrl }}</span>
     </template>
 
     <template #menu>
       <span
         class="badge"
-        :class="data?.listening ? 'badge-success' : 'badge-error'"
-      >{{ data?.listening ? 'Listening' : 'Offline' }}</span>
+        :class="state.listening ? 'badge-success' : 'badge-error'"
+      >{{ state.listening ? 'Listening' : 'Offline' }}</span>
     </template>
 
     <div class="content-area">
@@ -24,11 +24,11 @@
 
 import { ref } from 'vue'
 import { useRpc } from '@cordisjs/client'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 import Routes from './routes.vue'
 import Requests from './requests.vue'
 
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
 const tabs = [
   { id: 'routes', label: 'Routes' },

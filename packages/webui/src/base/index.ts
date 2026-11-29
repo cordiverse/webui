@@ -4,7 +4,7 @@ import { pathToRegexp } from 'path-to-regexp'
 import { Client } from './client.ts'
 import { Entry } from './entry.ts'
 import { WebSocket } from './types.ts'
-import type { HostSync, RpcRequest, RpcStep } from '../../shared/index.d.ts'
+import type { RpcRequest, RpcStep } from '../../shared/index.d.ts'
 
 export * from './client.ts'
 export * from './entry.ts'
@@ -77,8 +77,6 @@ export abstract class WebUI extends Service {
   readonly listeners: Dict<(args?: any) => any> = Object.create(null)
   readonly clients: Dict<Client> = Object.create(null)
 
-  private _hostServices = ''
-
   constructor(public ctx: Context) {
     super(ctx, 'webui')
     this.listeners.ping = function () {
@@ -94,60 +92,25 @@ export abstract class WebUI extends Service {
         this.respond({ sn, ok: false, message: e?.message ?? String(e), code })
       }
     }
-
-    // synchronized at most once per tick
-    let scheduled = false
-    ctx.on('internal/service', (name) => {
-      if (scheduled || name.startsWith('host:')) return
-      scheduled = true
-      queueMicrotask(() => {
-        scheduled = false
-        const services = this.getHostServices()
-        const key = services.join('\n')
-        if (key === this._hostServices) return
-        this._hostServices = key
-        this.broadcast('host:sync', { services } satisfies HostSync)
-      })
-    })
   }
 
   /**
-   * The names of the services that an active fiber provides in this context,
-   * except `host:*`, under which the client provides these services. A value
-   * is read at each call, as `ctx.set()` does not notify its change.
+   * Evaluate an expression on the members that an entry exposes. The first
+   * step reads an own property of `expose`, and a function of `expose`
+   * receives `expose` as `this`.
    */
-  getHostServices() {
-    const names: string[] = []
-    const { store } = this.ctx.reflect
-    for (const key of Reflect.ownKeys(store) as symbol[]) {
-      const impl = store[key]
-      if (this.isHostService(impl.name)) names.push(impl.name)
-    }
-    return [...new Set(names)].sort()
-  }
-
-  private isHostService(name: string) {
-    if (name.startsWith('host:')) return false
-    return !!this.ctx.reflect._getImpl(name)
-  }
-
   async invoke(body: RpcRequest) {
-    if ('service' in body) {
-      const { service, chain } = body
-      const target = this.isHostService(service) ? this.ctx.reflect.get(service) : undefined
-      if (!isObject(target)) {
-        throw new RpcError('service-unavailable', `service "${service}" is unavailable`)
-      }
-      return await evaluate(target, Array.isArray(chain) ? chain : [])
+    const { id } = body
+    const chain = Array.isArray(body.chain) ? body.chain : []
+    const entry = typeof id === 'string' ? this.entries[id] : undefined
+    if (!entry) {
+      throw new RpcError('entry-unavailable', `no such entry: ${id}`)
     }
-    const { entryId, method } = body
-    const args = Array.isArray(body.args) ? body.args : []
-    const entry = typeof entryId === 'string' ? this.entries[entryId] : undefined
-    const fn = entry?.data?.[method]
-    if (typeof fn !== 'function') {
-      throw new RpcError('method-unavailable', `no such method: ${entryId}.${method}`)
+    const [name] = chain
+    if (typeof name !== 'string' || !isObject(entry.expose) || !Object.hasOwn(entry.expose, name)) {
+      throw new RpcError('member-unavailable', `cannot read "${name}"`)
     }
-    return await Reflect.apply(fn, entry, args)
+    return await evaluate(entry.expose, chain)
   }
 
   protected accept(socket: WebSocket) {
@@ -166,8 +129,8 @@ export abstract class WebUI extends Service {
   /** Reload the manifest of `entry` when its file changes. Called once the entry is initialized. */
   watchManifest(entry: Entry) {}
 
-  addEntry<T extends object = never>(files: Entry.Files, data?: T) {
-    return new Entry<T>(this.ctx, files, data as T)
+  addEntry<S extends object = never, E extends object = never>(options: Entry.Options<S, E>) {
+    return new Entry<S, E>(this.ctx, options)
   }
 
   /**

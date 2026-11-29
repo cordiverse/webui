@@ -58,19 +58,20 @@ async function openClient(serverPort: number) {
 let _sn = 0
 
 // Resolve a market-style entry id from entry:init messages by matching a
-// predicate against entry data. RPC needs the random Entry.id, not a name.
-function findEntryId(messages: any[], predicate: (data: any) => boolean): string | undefined {
+// predicate against the state of the entry. RPC needs the random Entry.id,
+// not a name.
+function findEntryId(messages: any[], predicate: (state: any) => boolean): string | undefined {
   for (const m of messages) {
     if (m.type !== 'entry:init') continue
     for (const id in m.body?.entries ?? {}) {
-      if (predicate(m.body.entries[id]?.data)) return id
+      if (predicate(m.body.entries[id]?.state)) return id
     }
   }
 }
 
 async function rpcCall(ws: WebSocket, messages: any[], entryId: string, method: string, args: any[]): Promise<any> {
   const sn = ++_sn
-  ws.send(JSON.stringify({ type: 'rpc:request', body: { sn, entryId, method, args } }))
+  ws.send(JSON.stringify({ type: 'rpc:request', body: { sn, id: entryId, chain: [method, args] } }))
   return new Promise((resolve, reject) => {
     const t0 = Date.now()
     const iv = setInterval(() => {
@@ -123,7 +124,7 @@ describe('@cordisjs/market E2E', () => {
       const { ws, messages } = await openClient(serverPort)
       await waitFor(() => messages.some((m) => m.type === 'entry:init'), 10_000)
 
-      const marketEntryId = findEntryId(messages, (data) => !!data?.market || !!data?.installed)
+      const marketEntryId = findEntryId(messages, (state) => !!state?.market || !!state?.installed)
       expect(marketEntryId, 'market entry not found in entry:init').to.be.a('string')
 
       await rpcCall(ws, messages, marketEntryId!, 'install', [
@@ -143,10 +144,10 @@ describe('@cordisjs/market E2E', () => {
       const { ws, messages } = await openClient(serverPort)
       await waitFor(() => messages.some((m) => m.type === 'entry:init'), 10_000)
 
-      const loaderEntryId = findEntryId(messages, (data) => !!data?.packages)
+      const loaderEntryId = findEntryId(messages, (state) => !!state?.packages)
       expect(loaderEntryId, 'loader-webui entry not found in entry:init').to.be.a('string')
 
-      const marketEntryId = findEntryId(messages, (data) => !!data?.market || !!data?.installed)
+      const marketEntryId = findEntryId(messages, (state) => !!state?.market || !!state?.installed)
       expect(marketEntryId, 'market entry not found in entry:init').to.be.a('string')
 
       const baseline = messages.length

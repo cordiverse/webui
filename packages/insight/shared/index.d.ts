@@ -1,6 +1,6 @@
 import { FiberState } from 'cordis'
 
-export interface Data {
+export interface State {
   nodes: Node[]
   edges: Link[]
 }

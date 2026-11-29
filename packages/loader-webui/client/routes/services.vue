@@ -96,11 +96,11 @@
 
 import { computed, ref } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
-import type { Data, Provider } from '../../src'
+import type { Expose, Provider, State } from '../../src'
 
 const ctx = useContext()
 const router = useRouter()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const showAddDependency = ref(false)
 const showCreateIsolate = ref(false)
@@ -109,7 +109,7 @@ const input = ref('')
 const label = ref('')
 
 const currentEntry = computed(() => ctx.manager.currentEntry!)
-const services = computed(() => ctx.manager.data.value.services)
+const services = computed(() => ctx.manager.state.value.services)
 const env = computed(() => ctx.manager.getEnvInfo(currentEntry.value)!)
 
 const hasUsing = computed(() => env.value?.using && Object.keys(env.value.using).length > 0)
@@ -142,8 +142,8 @@ function getService(name: string, label: string | true) {
   }
 }
 
-function addDependency() {
-  rpc.value?.updateConfig({
+async function addDependency() {
+  await remote.updateConfig({
     id: currentEntry.value.id,
     inject: {
       ...currentEntry.value.inject,
@@ -152,8 +152,8 @@ function addDependency() {
   })
 }
 
-function createIsolate() {
-  rpc.value?.updateConfig({
+async function createIsolate() {
+  await remote.updateConfig({
     id: currentEntry.value.id,
     isolate: {
       ...currentEntry.value.isolate,

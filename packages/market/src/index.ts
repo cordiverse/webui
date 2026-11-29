@@ -17,9 +17,12 @@ export interface DescribeResult {
   versions: string[]
 }
 
-export interface Data {
+export interface State {
   market: MarketData
   dependencies: Dict<Dependency>
+}
+
+export interface Expose {
   refresh(): Promise<void>
   install(deps: Dict<string | null>, forced?: boolean): Promise<number>
   registry(names: string[]): Promise<Dict<Dict<Pick<RemotePackage, DependencyMetaKey>>>>
@@ -56,58 +59,61 @@ export function apply(ctx: Context, config: Config) {
       })
     }
 
-    const entry = ctx.webui.addEntry<Data>({
+    const entry = ctx.webui.addEntry<State, Expose>({
       baseUrl: import.meta.url,
       source: '../client/index.ts',
       manifest: '../dist/manifest.json',
       routes: ['/market', '/dependencies'],
-    }, {
-      market: ctx.market.snapshot(),
-      dependencies: {},
-      async refresh() {
-        await ctx.market.refresh(true)
+      state: {
+        market: ctx.market.snapshot(),
+        dependencies: {},
       },
-      async install(deps, forced) {
-        const code = await ctx.installer.install(deps, forced)
-        await refreshDeps()
-        return code
-      },
-      async registry(names) {
-        const result = await Promise.all(names.map(async (name) => {
-          const versions = await ctx.installer.getPackage(name)
-          if (!versions) return [name, {}] as const
-          const trimmed: Dict<Pick<RemotePackage, DependencyMetaKey>> = {}
-          for (const [version, remote] of Object.entries(versions)) {
-            trimmed[version] = {
-              deprecated: remote.deprecated,
-              peerDependencies: remote.peerDependencies,
-              peerDependenciesMeta: remote.peerDependenciesMeta,
+      expose: {
+        async refresh() {
+          await ctx.market.refresh(true)
+        },
+        async install(deps, forced) {
+          const code = await ctx.installer.install(deps, forced)
+          await refreshDeps()
+          return code
+        },
+        async registry(names) {
+          const result = await Promise.all(names.map(async (name) => {
+            const versions = await ctx.installer.getPackage(name)
+            if (!versions) return [name, {}] as const
+            const trimmed: Dict<Pick<RemotePackage, DependencyMetaKey>> = {}
+            for (const [version, remote] of Object.entries(versions)) {
+              trimmed[version] = {
+                deprecated: remote.deprecated,
+                peerDependencies: remote.peerDependencies,
+                peerDependenciesMeta: remote.peerDependenciesMeta,
+              }
             }
+            return [name, trimmed] as const
+          }))
+          return Object.fromEntries(result)
+        },
+        async listDependencies() {
+          return ctx.installer.getDeps()
+        },
+        async describe(name) {
+          try {
+            const registry = await ctx.std.http.get<any>(`${ctx.installer.endpoint}/${name}`, {
+              timeout: config.registry?.timeout ?? config.timeout,
+            })
+            const latest = registry['dist-tags']?.latest
+            if (!latest) return null
+            return {
+              name: registry.name,
+              latest,
+              description: registry.description,
+              versions: Object.keys(registry.versions ?? {}).reverse(),
+            }
+          } catch (error: any) {
+            ctx.logger.warn('describe %C: %s', name, error?.message ?? error)
+            return null
           }
-          return [name, trimmed] as const
-        }))
-        return Object.fromEntries(result)
-      },
-      async listDependencies() {
-        return ctx.installer.getDeps()
-      },
-      async describe(name) {
-        try {
-          const registry = await ctx.std.http.get<any>(`${ctx.installer.endpoint}/${name}`, {
-            timeout: config.registry?.timeout ?? config.timeout,
-          })
-          const latest = registry['dist-tags']?.latest
-          if (!latest) return null
-          return {
-            name: registry.name,
-            latest,
-            description: registry.description,
-            versions: Object.keys(registry.versions ?? {}).reverse(),
-          }
-        } catch (error: any) {
-          ctx.logger.warn('describe %C: %s', name, error?.message ?? error)
-          return null
-        }
+        },
       },
     })
 

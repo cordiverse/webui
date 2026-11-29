@@ -2,8 +2,8 @@
   <k-layout>
     <template #header>
       <span class="crumb">Database</span>
-      <span class="crumb-sub" v-if="data">
-        {{ data.tables.length }} 张表
+      <span class="crumb-sub">
+        {{ tables.length }} 张表
       </span>
     </template>
 
@@ -45,7 +45,7 @@ import { useContext, useRpc } from '@cordisjs/client'
 import Sidebar from './sidebar.vue'
 import TabStrip from './tab-strip.vue'
 import TableView from './table-view.vue'
-import type { Data, TableInfo } from '../src'
+import type { Expose, State, TableInfo } from '../src'
 import {
   activeId,
   cloneTab,
@@ -63,9 +63,9 @@ declare module '@cordisjs/client' {
 }
 
 const ctx = useContext()
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
-const tables = computed<TableInfo[]>(() => data.value?.tables ?? [])
+const tables = computed<TableInfo[]>(() => state.value.tables ?? [])
 const tablesMap = computed(() => {
   const map: Record<string, TableInfo> = {}
   for (const t of tables.value) map[t.name] = t

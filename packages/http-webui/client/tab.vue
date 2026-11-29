@@ -63,12 +63,12 @@ import Request from './request.vue'
 import Response, { type ResponseData } from './response.vue'
 import WsPanel from './ws-panel.vue'
 import { createSseParser, encodeEvent } from './sse'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 import { proxyHeaderName } from './headers'
 import type { BodyType, TabState } from './types'
 
-const rpcData = useRpc<Data>()
-const proxyBaseUrl = computed(() => rpcData.value?.proxyBaseUrl ?? '')
+const rpc = useRpc<State, Expose>()
+const proxyBaseUrl = computed(() => rpc.state.value?.proxyBaseUrl ?? '')
 
 defineEmits<{
   (e: 'save'): void

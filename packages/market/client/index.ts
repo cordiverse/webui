@@ -1,6 +1,6 @@
-import { Context, icons } from '@cordisjs/client'
-import { Ref, watch } from 'vue'
-import type { Data } from '../src'
+import { Context, EntryRpc, icons } from '@cordisjs/client'
+import { watch } from 'vue'
+import type { Expose, State } from '../src'
 import { storage } from './store'
 import Main from './index.vue'
 import Deps from './deps.vue'
@@ -13,7 +13,7 @@ import IconDeps from './icons/deps.vue'
 icons.register('activity:market', IconMarket)
 icons.register('activity:deps', IconDeps)
 
-export default (ctx: Context, data: Ref<Data>) => {
+export default (ctx: Context, { state }: EntryRpc<State, Expose>) => {
   ctx.client.router.page({
     path: '/market',
     name: 'Market',
@@ -49,7 +49,7 @@ export default (ctx: Context, data: Ref<Data>) => {
 
   // Auto-clear override entries that have been satisfied (or rendered moot)
   // by changes in the resolved dependencies map.
-  ctx.effect(() => watch(() => data.value?.dependencies, (deps) => {
+  ctx.effect(() => watch(() => state.value?.dependencies, (deps) => {
     if (!deps) return
     const next = { ...storage.value.override }
     let changed = false

@@ -12,11 +12,11 @@ import { useContext, useRpc } from '@cordisjs/client'
 import type NotifierService from '../src'
 import { computed, FunctionalComponent, h, resolveComponent } from 'vue'
 
-const data = useRpc<NotifierService.Data>()
+const { state, remote } = useRpc<NotifierService.State, NotifierService.Expose>()
 const ctx = useContext()
 
 const notifiers = computed(() => {
-  return data.value.notifiers.filter((item) => {
+  return state.value.notifiers.filter((item) => {
     return item.entryId === ctx.manager.currentEntry!.id && item.content
   })
 })
@@ -38,7 +38,9 @@ const render: FunctionalComponent<{ children: Element[] }> = ({ children }, ctx)
     } else if (type === 'button') {
       return h(resolveComponent('el-button'), {
         ...attrs,
-        onClick: () => data.value?.button(attrs.onClick),
+        onClick: () => {
+          remote.button(attrs.onClick).catch((error) => console.error(error))
+        },
       }, {
         default: () => render({ children }, ctx),
       })

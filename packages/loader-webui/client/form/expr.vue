@@ -34,7 +34,7 @@
 import { computed, PropType, ref } from 'vue'
 import { Schema, SchemaBase, useContext, useRpc } from '@cordisjs/client'
 import { watchDebounced } from '@vueuse/core'
-import type { Data, EvalResult } from '../../src'
+import type { EvalResult, Expose, State } from '../../src'
 
 const props = defineProps({
   schema: {} as PropType<Schema>,
@@ -49,13 +49,13 @@ const emit = defineEmits(['update:modelValue'])
 const ctx = useContext()
 const config = SchemaBase.useModel()
 const result = ref<EvalResult>({})
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const currentEntry = computed(() => ctx.manager.currentEntry!)
 
 watchDebounced(() => props.modelValue.__jsExpr, async (expr) => {
   if (!expr) return result.value = {}
-  result.value = await rpc.value!.evalConfig({
+  result.value = await remote.evalConfig({
     id: currentEntry.value.id,
     expr,
     schema: props.schema,

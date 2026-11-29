@@ -28,7 +28,7 @@ function visibleNodes(wrapper: any) {
 
 describe('loader-webui tree rendering', () => {
   it('renders nothing in the tree when there are no entries', async () => {
-    mounted = await mountWithManager(Tree, { data: emptyData })
+    mounted = await mountWithManager(Tree, { state: emptyData })
     await nextTick()
 
     expect(visibleNodes(mounted.wrapper).length).toBe(0)
@@ -36,7 +36,7 @@ describe('loader-webui tree rendering', () => {
   })
 
   it('renders one .el-tree-node per top-level entry for a flat list', async () => {
-    mounted = await mountWithManager(Tree, { data: flatList })
+    mounted = await mountWithManager(Tree, { state: flatList })
     await nextTick()
 
     const nodes = visibleNodes(mounted.wrapper)
@@ -48,7 +48,7 @@ describe('loader-webui tree rendering', () => {
 
   it('marks the currently-routed entry with `is-active`', async () => {
     mounted = await mountWithManager(Tree, {
-      data: flatList,
+      state: flatList,
       initialRoute: '/plugins/e2',
     })
     await nextTick()
@@ -59,7 +59,7 @@ describe('loader-webui tree rendering', () => {
   })
 
   it('expands groups when `collapse` is not true (renders children in DOM)', async () => {
-    mounted = await mountWithManager(Tree, { data: nestedGroup })
+    mounted = await mountWithManager(Tree, { state: nestedGroup })
     await nextTick()
 
     expect(visibleNodes(mounted.wrapper).length).toBe(4)
@@ -72,14 +72,14 @@ describe('loader-webui tree rendering', () => {
   })
 
   it('keeps collapsed groups from rendering their children', async () => {
-    mounted = await mountWithManager(Tree, { data: collapsedGroup })
+    mounted = await mountWithManager(Tree, { state: collapsedGroup })
     await nextTick()
 
     expect(mounted.wrapper.text()).not.toContain('echo')
   })
 
   it('flags entries whose package is missing with `not-found`', async () => {
-    mounted = await mountWithManager(Tree, { data: missingPackage })
+    mounted = await mountWithManager(Tree, { state: missingPackage })
     await nextTick()
 
     const missing = mounted.wrapper.findAll('.el-tree-node').find((n: any) =>
@@ -90,7 +90,7 @@ describe('loader-webui tree rendering', () => {
   })
 
   it('navigates the router when el-tree emits node-click', async () => {
-    mounted = await mountWithManager(Tree, { data: flatList })
+    mounted = await mountWithManager(Tree, { state: flatList })
     await nextTick()
 
     const elTree = mounted.wrapper.findAllComponents({ name: 'ElTree' })[0]
@@ -104,7 +104,7 @@ describe('loader-webui tree rendering', () => {
   })
 
   it('disables core-dep plugin toggling (menu item reports disabled)', async () => {
-    mounted = await mountWithManager(Tree, { data: withCoreDep })
+    mounted = await mountWithManager(Tree, { state: withCoreDep })
     await nextTick()
 
     const webuiEntry = withCoreDep.entries.find(e => e.id === 'webui')!

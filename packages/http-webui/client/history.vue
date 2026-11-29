@@ -90,11 +90,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { type TableColumn, useContext, useMenu, useRpc } from '@cordisjs/client'
 import type {} from '@cordisjs/loader-webui/client'
 import SizePair from './size-pair.vue'
-import type { Data, HistoryEntry } from '../src'
+import type { Expose, HistoryEntry, State } from '../src'
 
 const ctx = useContext()
-const data = useRpc<Data>()
-const history = computed<HistoryEntry[]>(() => data.value?.history ?? [])
+const { state } = useRpc<State, Expose>()
+const history = computed<HistoryEntry[]>(() => state.value?.history ?? [])
 const triggerHistoryMenu = useMenu('httpHistory')
 
 // live "now" for ticking duration of pending requests

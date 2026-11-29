@@ -1,7 +1,7 @@
 import { Context } from 'cordis'
 import { WebSocket } from './types.ts'
 import { mapValues } from 'cosmokit'
-import type { EntryInit, HostSync, RpcResponse } from '../../shared/index.d.ts'
+import type { EntryInit, RpcResponse } from '../../shared/index.d.ts'
 
 export class Client {
   readonly id = Math.random().toString(36).slice(2)
@@ -13,7 +13,6 @@ export class Client {
       version: this.ctx.webui.version,
     }
     this.send({ type: 'entry:init', body })
-    this.send({ type: 'host:sync', body: { services: this.ctx.webui.getHostServices() } satisfies HostSync })
   }
 
   send(payload: any) {

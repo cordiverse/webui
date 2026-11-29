@@ -69,10 +69,10 @@ import { computed, ref, watch } from 'vue'
 import { useRpc } from '@cordisjs/client'
 import { deepEqual } from 'cosmokit'
 import FieldType from './field-type.vue'
-import type { Data, FieldInfo } from '../src'
+import type { Expose, FieldInfo, State } from '../src'
 import { invalidateTable } from './state'
 
-const data = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 export interface EditContext {
   table: string
@@ -259,7 +259,7 @@ async function onConfirm() {
   saving.value = true
   error.value = ''
   try {
-    await data.value!.update({
+    await remote.update({
       table: props.ctx.table,
       where,
       field: props.ctx.field.name,

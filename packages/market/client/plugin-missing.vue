@@ -13,15 +13,15 @@
 
 import { computed } from 'vue'
 import { useRouter, useRpc } from '@cordisjs/client'
-import type { Data } from '../src'
+import type { Expose, State } from '../src'
 import { activePackage } from './store'
 
 const props = defineProps<{ name: string }>()
 
 const router = useRouter()
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
-const inMarket = computed(() => !!data.value?.market?.data?.[props.name])
+const inMarket = computed(() => !!state.value.market?.data?.[props.name])
 
 function onInstall() {
   activePackage.value = { name: props.name, bulkModeEnabled: false }

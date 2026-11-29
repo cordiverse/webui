@@ -50,11 +50,11 @@ import { useRpc } from '@cordisjs/client'
 import { useDebounceFn } from '@vueuse/core'
 import { kShowManual } from './context'
 import { storage } from './store'
-import type { Data, DescribeResult } from '../src'
+import type { DescribeResult, Expose, State } from '../src'
 
 const show = inject(kShowManual)!
 const inputEl = ref<any>()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const name = ref('')
 const info = ref<DescribeResult | null>(null)
@@ -65,9 +65,9 @@ const fetchRemote = useDebounceFn(async (value: string) => {
   if (value !== name.value.trim()) return
   loading.value = true
   try {
-    const data = await rpc.value!.describe(value)
+    const result = await remote.describe(value)
     if (value === name.value.trim()) {
-      info.value = data
+      info.value = result
     }
   } finally {
     if (value === name.value.trim()) loading.value = false

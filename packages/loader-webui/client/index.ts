@@ -1,7 +1,7 @@
-import { clone, Context, Dict, Inject, message, remove, Schema, Service } from '@cordisjs/client'
+import { clone, Context, Dict, EntryRpc, Inject, message, remove, Schema, Service } from '@cordisjs/client'
 import { capitalize } from 'cosmokit'
 import { computed, reactive, ref, Ref, watch } from 'vue'
-import type { Data, EntryData, Provider } from '../src'
+import type { EntryData, Expose, Provider, State } from '../src'
 import { hasSchema } from './utils'
 import Settings from './components/index.vue'
 import Forks from './dialogs/forks.vue'
@@ -131,7 +131,7 @@ export default class Manager extends Service {
   }
 
   get prefix() {
-    return this.data.value?.prefix ?? ''
+    return this.state.value?.prefix ?? ''
   }
 
   get currentRoute() {
@@ -168,8 +168,8 @@ export default class Manager extends Service {
   plugins = computed(() => {
     const expanded: string[] = []
     const forks: Dict<string[]> = {}
-    const entries: Dict<EntryData> = Object.fromEntries(this.data.value.entries.map(options => [options.id, options]))
-    const buildChildren = (parent: string | null) => this.data.value.entries
+    const entries: Dict<EntryData> = Object.fromEntries(this.state.value.entries.map(options => [options.id, options]))
+    const buildChildren = (parent: string | null) => this.state.value.entries
       .filter(entry => entry.parent === parent)
       .sort((a, b) => a.position - b.position)
       .map((options) => {
@@ -193,7 +193,7 @@ export default class Manager extends Service {
     if (!env) return
     if (env.warning && this.currentEntry!.disabled) return 'warning'
     for (const name in env.using) {
-      if (name in this.data.value.services || {}) {
+      if (name in this.state.value.services || {}) {
         if (env.impl.includes(name)) return 'warning'
       } else {
         return 'warning'
@@ -203,10 +203,15 @@ export default class Manager extends Service {
 
   routes = reactive<SubRoute[]>([])
 
-  constructor(ctx: Context, public data: Ref<Data>) {
-    super(ctx, 'manager')
+  state: Ref<State>
+  remote: Expose
 
-    watch(data, (value) => {
+  constructor(ctx: Context, { state, remote }: EntryRpc<State, Expose>) {
+    super(ctx, 'manager')
+    this.state = state
+    this.remote = remote
+
+    watch(state, (value) => {
       const old = { ...this.changes }
       for (const entry of value.entries) {
         delete old[entry.id]
@@ -268,7 +273,7 @@ export default class Manager extends Service {
       component: ReadmePage,
       order: -1000,
       hidden: (entry) => {
-        return !Object.keys(this.data.value.packages[entry.name]?.readme || {}).length
+        return !Object.keys(this.state.value.packages[entry.name]?.readme || {}).length
       },
     })
 
@@ -278,7 +283,7 @@ export default class Manager extends Service {
       component: ConfigPage,
       order: -500,
       hidden: (entry) => {
-        return !hasSchema(this.data.value.packages[entry.name]?.runtime?.schema)
+        return !hasSchema(this.state.value.packages[entry.name]?.runtime?.schema)
       },
     })
 
@@ -297,7 +302,7 @@ export default class Manager extends Service {
       component: ServicesPage,
       order: 500,
       hidden: (entry) => {
-        return !this.data.value.packages[entry.name]?.runtime
+        return !this.state.value.packages[entry.name]?.runtime
       },
     })
 
@@ -308,18 +313,18 @@ export default class Manager extends Service {
       component: InterceptPage,
       order: 600,
       hidden: (entry) => {
-        return !this.data.value.packages[entry.name]?.runtime
+        return !this.state.value.packages[entry.name]?.runtime
       },
       list: (entry) => {
         const inject = {
-          ...Inject.resolve(this.data.value.packages[entry.name]?.runtime?.inject),
+          ...Inject.resolve(this.state.value.packages[entry.name]?.runtime?.inject),
           ...Inject.resolve(entry.inject),
         }
         const names = new Set<string>()
         for (const name of Object.keys(inject)) {
           names.add(name)
         }
-        for (const name of Object.keys(this.data.value.services ?? {})) {
+        for (const name of Object.keys(this.state.value.services ?? {})) {
           if (this.ctx.bail('webui/loader/service', entry, name)) names.add(name)
         }
         return [...names].sort().map(name => ({ name }))
@@ -393,7 +398,7 @@ export default class Manager extends Service {
     this.ctx.client.action.action('config.tree.clone', {
       hidden: ({ config }) => !config.tree || !!config.tree.isGroup,
       action: async ({ config }) => {
-        const id = await this.data.value.createConfig({
+        const id = await this.remote.createConfig({
           name: config.tree.name,
           config: config.tree.config,
           disabled: true,
@@ -451,7 +456,7 @@ export default class Manager extends Service {
     })
 
     const execute = async (data: EntryData, disabled: true | null) => {
-      await this.data.value.updateConfig({
+      await this.remote.updateConfig({
         id: data.id,
         disabled,
         config: this.changes[data.id].config,
@@ -465,9 +470,9 @@ export default class Manager extends Service {
     if (!cap) return entry.name
     const fullname = cap[0]
     const path = entry.name.slice(fullname.length)
-    const local = this.data.value.packages[entry.name]
+    const local = this.state.value.packages[entry.name]
     if (local) return local.shortname + path
-    const patterns = Object.values(this.data.value.packages).flatMap((local) => {
+    const patterns = Object.values(this.state.value.packages).flatMap((local) => {
       if (!local.manifest.ecosystem) return []
       return local.manifest.ecosystem.pattern ?? [`${local.package.name}-plugin-*`]
     })
@@ -486,7 +491,7 @@ export default class Manager extends Service {
   }
 
   checkConfig(entry: EntryData) {
-    let schema = this.data.value.packages[entry.name]?.runtime?.schema
+    let schema = this.state.value.packages[entry.name]?.runtime?.schema
     if (!schema) return true
     try {
       schema = new Schema(schema)
@@ -516,7 +521,7 @@ export default class Manager extends Service {
   async ensure(name: string, passive?: boolean) {
     const forks = this.plugins.value.forks[name]
     if (!forks?.length) {
-      const id = await this.data.value.createConfig({ name, disabled: true })
+      const id = await this.remote.createConfig({ name, disabled: true })
       if (!passive) this.ctx.client.router.router.push('/plugins/' + id)
     } else if (forks.length === 1) {
       if (!passive) this.ctx.client.router.router.push('/plugins/' + forks[0])
@@ -530,11 +535,11 @@ export default class Manager extends Service {
       const forks = this.plugins.value.forks[options]
       for (const id of forks) {
         const options = this.plugins.value.entries[id]
-        await this.data.value.removeConfig({ id: options.id })
+        await this.remote.removeConfig({ id: options.id })
       }
     } else {
       await this.ctx.client.router.router.replace('/plugins/' + (options.parent ?? ''))
-      await this.data.value.removeConfig({ id: options.id })
+      await this.remote.removeConfig({ id: options.id })
     }
   }
 
@@ -544,7 +549,7 @@ export default class Manager extends Service {
 
   getEnvInfo(entry?: EntryData) {
     if (!entry) return
-    const local = this.data.value.packages[entry.name]
+    const local = this.state.value.packages[entry.name]
     if (!local?.runtime) return
 
     const result: EnvInfo = { impl: [], using: {} }
@@ -556,14 +561,14 @@ export default class Manager extends Service {
 
     // check services
     const setService = (name: string, config?: any) => {
-      let provider = this.data.value.services[name]?.root
+      let provider = this.state.value.services[name]?.root
       let node = entry
       while (node) {
         const label = node.isolate?.[name]
         if (label === true) {
-          provider = this.data.value.services[name]?.local[node.id]
+          provider = this.state.value.services[name]?.local[node.id]
         } else if (label) {
-          provider = this.data.value.services[name]?.global[node.id]
+          provider = this.state.value.services[name]?.global[node.id]
         } else if (node.parent) {
           node = this.plugins.value.entries[node.parent]
           continue
@@ -579,7 +584,7 @@ export default class Manager extends Service {
     for (const [name, info] of Object.entries(Inject.resolve(entry.inject))) {
       setService(name, info)
     }
-    for (const name of Object.keys(this.data.value.services ?? {})) {
+    for (const name of Object.keys(this.state.value.services ?? {})) {
       if (result.using[name]) continue
       if (this.ctx.bail('webui/loader/service', entry, name)) setService(name)
     }
@@ -597,6 +602,6 @@ export default class Manager extends Service {
 
   hasCoreDeps(data: EntryData) {
     if (coreDeps.includes(data.name)) return true
-    return this.data.value.entries.some(entry => entry.parent === data.id && this.hasCoreDeps(entry))
+    return this.state.value.entries.some(entry => entry.parent === data.id && this.hasCoreDeps(entry))
   }
 }

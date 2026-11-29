@@ -119,11 +119,11 @@
 import { computed, provide, ref, watch } from 'vue'
 import { type TableColumn, useRpc } from '@cordisjs/client'
 import type { Dict } from 'cosmokit'
-import type { Data, DependencyMetaKey, RemotePackage } from '../src'
+import type { DependencyMetaKey, Expose, RemotePackage, State } from '../src'
 import { kActivePackage, kDependencies, kPackagesMap, kRefresh, kShowConfirm, kShowManual } from './context'
 import { activePackage, showConfirm, showManual, storage } from './store'
 
-const data = useRpc<Data>()
+const { state, remote } = useRpc<State, Expose>()
 
 const columns: TableColumn[] = [
   { label: '依赖', align: 'left', maxWidth: 480 },
@@ -132,8 +132,8 @@ const columns: TableColumn[] = [
   { label: '操作', align: 'center', width: 120 },
 ]
 
-const market = computed(() => data.value?.market)
-const deps = computed(() => data.value?.dependencies ?? {})
+const market = computed(() => state.value.market)
+const deps = computed(() => state.value.dependencies)
 const packagesMap = computed(() => market.value?.data ?? {})
 
 const refreshing = ref(false)
@@ -141,7 +141,7 @@ const refreshing = ref(false)
 const pendingCount = computed(() => Object.keys(storage.value.override).length)
 
 function requestRefresh() {
-  data.value?.refresh()
+  remote.refresh().catch((error) => console.error(error))
 }
 
 provide(kActivePackage, activePackage)
@@ -158,7 +158,7 @@ async function ensureRegistry(names: string[]) {
   const missing = names.filter(n => !registryCache.value[n])
   if (!missing.length) return
   try {
-    const result = await data.value!.registry(missing)
+    const result = await remote.registry(missing)
     registryCache.value = { ...registryCache.value, ...result }
   } catch {}
 }

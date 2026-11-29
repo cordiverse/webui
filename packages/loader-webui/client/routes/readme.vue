@@ -8,27 +8,27 @@
 
 import { computed, ref, watch } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
-import { Data } from '../../src'
+import { Expose, State } from '../../src'
 
 const ctx = useContext()
 const router = useRouter()
-const data = useRpc<Data>()
+const { state, remote } = useRpc<State, Expose>()
 
 // FIXME locale with fallback
 const locale = ref('')
 
 const currentEntry = computed(() => ctx.manager.currentEntry!)
-const readme = computed(() => data.value.packages[currentEntry.value.name]?.readme)
+const readme = computed(() => state.value.packages[currentEntry.value.name]?.readme)
 
 const content = computed(() => {
   if (!readme.value) return undefined
   return readme.value[locale.value]
 })
 
-watch(content, (value) => {
+watch(content, async (value) => {
   // use `null` to trigger watcher
   if (value || value === undefined) return
-  data.value?.getPackageReadme({
+  await remote.getPackageReadme({
     name: currentEntry.value.name,
     locale: locale.value,
   })

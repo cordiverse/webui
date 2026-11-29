@@ -6,7 +6,10 @@ import Tab from '../client/tab.vue'
 import { emptyTabState } from '../client/types.ts'
 
 vi.mock('@cordisjs/client', () => ({
-  useRpc: () => ({ value: { proxyBaseUrl: 'https://console.example/proxy' } }),
+  useRpc: () => ({
+    state: { value: { proxyBaseUrl: 'https://console.example/proxy' } },
+    remote: {},
+  }),
 }))
 
 it('sends explicit upstream credentials separately from the browser credentials', async () => {

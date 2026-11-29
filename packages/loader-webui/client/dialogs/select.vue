@@ -34,19 +34,19 @@
 import { useContext, useI18nText, useRouter, useRpc } from '@cordisjs/client'
 import { computed, ref } from 'vue'
 import { useAutoFocus } from '../utils'
-import type { Data } from '../../src'
+import type { Expose, State } from '../../src'
 
 const ctx = useContext()
 const router = useRouter()
 const tt = useI18nText()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const keyword = ref('')
 const inputEl = ref()
 
 const handleOpen = useAutoFocus(inputEl)
 
-const packages = computed(() => Object.values(ctx.manager.data.value.packages).filter((local) => {
+const packages = computed(() => Object.values(ctx.manager.state.value.packages).filter((local) => {
   return local.package.name.includes(keyword.value.toLowerCase())
 }))
 
@@ -59,7 +59,7 @@ async function configure(name: string) {
   const parent = ctx.manager.dialogSelect
   ctx.manager.dialogSelect = undefined
   keyword.value = ''
-  const id = await rpc.value!.createConfig({
+  const id = await remote.createConfig({
     name,
     parent,
     disabled: true,

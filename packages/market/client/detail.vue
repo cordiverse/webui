@@ -172,12 +172,12 @@ import { useI18nText } from '@cordisjs/ui-components'
 import { parse, satisfies } from 'semver'
 import type { Dict } from 'cosmokit'
 import type {} from '@cordisjs/loader-webui/client'
-import type { Data, DependencyMetaKey, RemotePackage } from '../src'
+import type { DependencyMetaKey, Expose, RemotePackage, State } from '../src'
 import { kActivePackage, kDependencies, kPackagesMap, kRefresh } from './context'
 import { storage } from './store'
 
 const active = inject(kActivePackage)!
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 const activeName = computed({
   get: () => active.value.name,
   set: (name) => { active.value = { ...active.value, name } },
@@ -271,7 +271,7 @@ const versionKeys = computed(() => Object.keys(registryForActive.value))
 async function ensureRegistry(names: string[]) {
   const missing = names.filter(n => !registryCache.value[n])
   if (!missing.length) return
-  const result = await rpc.value!.registry(missing)
+  const result = await remote.registry(missing)
   registryCache.value = { ...registryCache.value, ...result }
 }
 
@@ -390,11 +390,11 @@ function statusFor(request: string, resolved: string | undefined, isOptional: bo
 
 const peerDepsList = computed<PeerRow[]>(() => {
   const version = selectedVersion.value
-  const remote = registryForActive.value[version]
-  if (!remote?.peerDependencies) return []
-  const optional = remote.peerDependenciesMeta ?? {}
+  const peerMeta = registryForActive.value[version]
+  if (!peerMeta?.peerDependencies) return []
+  const optional = peerMeta.peerDependenciesMeta ?? {}
   const list: PeerRow[] = []
-  for (const [name, request] of Object.entries(remote.peerDependencies)) {
+  for (const [name, request] of Object.entries(peerMeta.peerDependencies)) {
     const dep = deps.value[name]
     const resolved = dep?.resolved
     const peerWorkspace = !!dep?.workspace
@@ -488,7 +488,7 @@ async function runInstallRaw(payload: Dict<string | null>): Promise<number> {
   if (busy.value) return 1
   busy.value = true
   try {
-    const code = await rpc.value!.install(payload)
+    const code = await remote.install(payload)
     if (code) {
       message({ message: '安装失败, 请查看控制台日志', type: 'error' })
     } else {

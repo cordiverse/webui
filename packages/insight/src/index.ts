@@ -3,7 +3,7 @@ import { camelize, capitalize } from 'cosmokit'
 import type {} from '@cordisjs/timer'
 import type {} from '@cordisjs/webui'
 import type { Entry } from '@cordisjs/loader'
-import type { Link, Node } from '../shared/index.d.ts'
+import type { Link, Node, State } from '../shared/index.d.ts'
 import z from 'schemastery'
 import assert from 'node:assert'
 
@@ -26,12 +26,13 @@ export interface Config {}
 export const Config: z<Config> = z.object({})
 
 export function apply(ctx: Context) {
-  const entry = ctx.webui.addEntry<{ nodes: Node[]; edges: Link[] }>({
+  const entry = ctx.webui.addEntry<State>({
     baseUrl: import.meta.url,
     source: '../client/index.ts',
     manifest: '../dist/manifest.json',
     routes: ['/graph'],
-  }, getGraph())
+    state: getGraph(),
+  })
 
   const update = ctx.debounce(() => {
     entry.mutate((d) => {

@@ -31,6 +31,17 @@ export namespace Entry {
     routes?: string[]
   }
 
+  /**
+   * The resources of an entry, with the state that the server synchronizes
+   * to the client and the members that it exposes to the client.
+   */
+  export interface Options<S extends object = any, E extends object = any> extends Files {
+    /** a tree of JSON values, which `mutate()` updates on the client */
+    state?: S
+    /** the members that the client evaluates expressions on, as `remote` */
+    expose?: E
+  }
+
   export interface Manifest {
     url: string
     path: string
@@ -38,23 +49,25 @@ export namespace Entry {
   }
 }
 
-export function extractMethods(data: any): string[] {
-  if (!data || typeof data !== 'object') return []
-  return Object.keys(data).filter(k => typeof data[k] === 'function')
-}
-
-export class Entry<T extends object = any> {
+export class Entry<S extends object = any, E extends object = any> {
   public id = Math.random().toString(36).slice(2)
   public manifest?: Entry.Manifest
   public dispose: () => void
-  public state = new DeltaState()
+  public files: Entry.Files
+  public state: S
+  public expose: E
+  public delta = new DeltaState()
 
   private _initialized = false
   private _disposed = false
   private _loadTask?: Promise<void>
   private _dirty = false
 
-  constructor(public ctx: Context, public files: Entry.Files, public data: T) {
+  constructor(public ctx: Context, options: Entry.Options<S, E>) {
+    const { state, expose, ...files } = options
+    this.files = files
+    this.state = state as S
+    this.expose = expose as E
     this.initialize()
     this.dispose = ctx.effect(() => () => {
       this._disposed = true
@@ -164,12 +177,13 @@ export class Entry<T extends object = any> {
     }
   }
 
-  mutate(fn: (data: T) => void): void {
+  /** Update the state, and send the change to the clients. An entry without a state is not updated. */
+  mutate(fn: (state: S) => void): void {
     if (this._disposed) return
-    if (!this.data) return
-    const mutation = observe(this.data, fn)
+    if (!this.state) return
+    const mutation = observe(this.state, fn)
     if (!mutation) return
-    const delta = this.state.dump(mutation)
+    const delta = this.delta.dump(mutation)
     if (!this._initialized) return
     this.ctx.webui.broadcast('entry:delta', { id: this.id, ...delta })
   }
@@ -179,9 +193,8 @@ export class Entry<T extends object = any> {
       return {
         files: this.ctx.webui.getEntryFiles(this),
         entryId: this.ctx.get('loader')?.locate(),
-        data: this.data,
-        cursor: this.state.snapshot(),
-        methods: extractMethods(this.data),
+        state: this.state,
+        cursor: this.delta.snapshot(),
       }
     } catch (e) {
       this.ctx.logger.error(e)

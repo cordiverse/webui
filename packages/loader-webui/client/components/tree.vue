@@ -45,14 +45,14 @@ import type { FilterNodeMethodFunction, TreeOptionProps } from 'element-plus/es/
 import type TreeNode from 'element-plus/es/components/tree/src/model/node'
 import { deepEqual, useContext, useMenu, useRoute, useRouter, useRpc } from '@cordisjs/client'
 import { getStatusClass } from '../utils'
-import { Data, EntryData } from '../../src'
+import { EntryData, Expose, State } from '../../src'
 
 const ctx = useContext()
 const route = useRoute()
 const router = useRouter()
 const trigger = useMenu('config.tree')
 const plugins = computed(() => ctx.manager.plugins.value)
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const root = ref<InstanceType<typeof ElScrollbar>>()
 const tree = ref<InstanceType<typeof ElTree>>()
@@ -120,24 +120,24 @@ function handleClick(tree: EntryData, target: EntryNode, instance: any, event: M
   window.dispatchEvent(new MouseEvent(event.type, event))
 }
 
-function handleExpand(data: EntryData, target: EntryNode, instance: any) {
-  rpc.value?.updateConfig({
+async function handleExpand(data: EntryData, target: EntryNode, instance: any) {
+  await remote.updateConfig({
     id: data.id,
     collapse: null,
   })
 }
 
-function handleCollapse(data: EntryData, target: EntryNode, instance: any) {
-  rpc.value?.updateConfig({
+async function handleCollapse(data: EntryData, target: EntryNode, instance: any) {
+  await remote.updateConfig({
     id: data.id,
     collapse: true,
   })
 }
 
-function handleDrop(source: EntryNode, target: EntryNode, position: 'before' | 'after' | 'inner', event: DragEvent) {
+async function handleDrop(source: EntryNode, target: EntryNode, position: 'before' | 'after' | 'inner', event: DragEvent) {
   const parent = position === 'inner' ? target : target.parent
   const index = parent.childNodes.findIndex(node => node.data.id === source.data.id)
-  rpc.value?.updateConfig({
+  await remote.updateConfig({
     id: source.data.id,
     parent: parent.parent ? parent.data.id : null,
     position: index,
@@ -149,7 +149,7 @@ const optionProps: TreeOptionProps = {
     const entry = tree as EntryData
     const words: string[] = []
     if (entry.isGroup) words.push('is-group')
-    if (!entry.isGroup && !(entry.name in ctx.manager.data.value.packages)) words.push('not-found')
+    if (!entry.isGroup && !(entry.name in ctx.manager.state.value.packages)) words.push('not-found')
     if (entry.id === ctx.manager.currentEntry?.id) words.push('is-active')
     const change = ctx.manager.changes[entry.id]
     if (change && !deepEqual(change.config, entry.config)) {

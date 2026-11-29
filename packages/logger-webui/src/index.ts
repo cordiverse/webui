@@ -37,9 +37,12 @@ export const Config: z<Config> = z.object({
 
 export const inject = ['webui', 'std:timer', 'std:fs']
 
-export interface Data {
+export interface State {
   messages: Message[]
   entryIds: string[]
+}
+
+export interface Expose {
   read(options: { before?: number; limit?: number }): Promise<Message[]>
 }
 
@@ -113,19 +116,22 @@ export async function* apply(ctx: Context, config: Config) {
     .all() as unknown as { entry_id: string }[]
   const entryIds = new Set<string>(distinctRows.map(row => row.entry_id))
 
-  const entry = ctx.webui.addEntry<Data>({
+  const entry = ctx.webui.addEntry<State, Expose>({
     baseUrl: import.meta.url,
     source: '../client/index.ts',
     manifest: '../dist/manifest.json',
     routes: ['/logs'],
-  }, {
-    messages: initialMessages,
-    entryIds: [...entryIds],
-    async read(options) {
-      const limit = Math.min(options.limit ?? 500, 2000)
-      const before = options.before ?? Number.MAX_SAFE_INTEGER
-      const rows = selectOlderStmt.all(before, limit) as unknown as Row[]
-      return rows.reverse().map(rowToMessage)
+    state: {
+      messages: initialMessages,
+      entryIds: [...entryIds],
+    },
+    expose: {
+      async read(options) {
+        const limit = Math.min(options.limit ?? 500, 2000)
+        const before = options.before ?? Number.MAX_SAFE_INTEGER
+        const rows = selectOlderStmt.all(before, limit) as unknown as Row[]
+        return rows.reverse().map(rowToMessage)
+      },
     },
   })
 

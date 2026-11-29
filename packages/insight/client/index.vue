@@ -48,7 +48,7 @@
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRpc } from '@cordisjs/client'
-import type { Data } from '../shared'
+import type { State } from '../shared'
 import { getEventPoint, useTooltip } from './tooltip'
 import { useElementSize, useEventListener, watchThrottled } from '@vueuse/core'
 import { Link, Node } from './utils'
@@ -64,10 +64,10 @@ const dragged = ref<Node>()
 const fNode = ref<Node>() 
 const fLink = ref<Link>()
 
-const data = useRpc<Data>()
+const { state } = useRpc<State>()
 
-const nodes = reactive<Node[]>(data.value.nodes as any)
-const links = computed<Link[]>(() => data.value.edges as any)
+const nodes = reactive<Node[]>(state.value.nodes as any)
+const links = computed<Link[]>(() => state.value.edges as any)
 
 const svgAttrs = computed(() => {
   // fix all the nodes in the root element
@@ -172,7 +172,7 @@ function relayout() {
   simulation.alpha(1).restart()
 }
 
-watch(() => data.value, (value) => {
+watch(() => state.value, (value) => {
   if (!value) return
   nodes.slice().forEach((source, index) => {
     const target = value.nodes.find(n => n.uid === source.uid)

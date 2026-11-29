@@ -20,11 +20,11 @@ import { useContext, useRouter, useRpc } from '@cordisjs/client'
 import History from './history.vue'
 import { emptyKvRow, type TabState } from './types'
 import { pendingTab } from './state'
-import type { Data, HistoryEntry } from '../src'
+import type { Expose, HistoryEntry, State } from '../src'
 
 const ctx = useContext()
 const router = useRouter()
-const data = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 function stateFromHistory(entry: HistoryEntry): TabState {
   let url = entry.url
@@ -77,8 +77,8 @@ ctx.client.action.action('httpHistory.save', {
   },
 })
 
-function clearHistory() {
-  data.value?.clear()
+async function clearHistory() {
+  await remote.clear()
 }
 
 </script>

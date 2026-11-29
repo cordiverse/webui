@@ -2,17 +2,29 @@ import { Ref, ref, shallowReactive } from 'vue'
 import { Context, Fiber, Service } from 'cordis'
 import { defineProperty, Dict } from 'cosmokit'
 import { apply, DeltaState } from '@cordisjs/muon'
+import { createRemote } from './rpc'
 
 declare module 'cordis' {
   interface Context {
     $loader: LoaderService
     $entry: LoadState | undefined
+    $rpc: EntryRpc | undefined
   }
 }
 
-export type Extension = (ctx: Context) => void
+/**
+ * The config of a plugin of an entry: the state of the entry, shared by its
+ * plugins, and the remote proxy of the members that the entry exposes, owned
+ * by the plugin.
+ */
+export interface EntryRpc<S = any, E = any> {
+  state: Ref<S>
+  remote: E
+}
 
-export function defineExtension(callback: Extension) {
+export type Extension<S = any, E = any> = (ctx: Context, config: EntryRpc<S, E>) => void
+
+export function defineExtension<S = any, E = any>(callback: Extension<S, E>) {
   return callback
 }
 
@@ -22,8 +34,18 @@ export function unwrapExports(module: any) {
 
 type LoaderFactory = (ctx: Context, url: string) => Promise<Fiber>
 
+/** Apply a plugin of the entry of `ctx`, with an {@link EntryRpc} as its config. */
+export function applyEntry(ctx: Context, plugin: any) {
+  const $entry = ctx.$entry!
+  // the plugin is executed, and awaits an expression, only after `fiber` is assigned
+  const remote = createRemote(ctx.client.rpc, $entry.id, () => fiber)
+  const rpc: EntryRpc = { state: $entry.state, remote }
+  const fiber = ctx.extend({ $rpc: rpc }).use(plugin, rpc)
+  return fiber
+}
+
 function jsLoader(ctx: Context, exports: {}) {
-  return ctx.use(unwrapExports(exports), ctx.$entry!.data)
+  return applyEntry(ctx, unwrapExports(exports))
 }
 
 function cssLoader(ctx: Context, link: HTMLLinkElement) {
@@ -53,33 +75,14 @@ const loaders: Dict<LoaderFactory> = {
 }
 
 export interface LoadState {
+  /** the key of the entry in `entry:init` */
+  id: string
   fibers: Dict<Fiber>
+  /** the ID of the config entry of the loader that adds this entry */
   entryId?: string
   done: Ref<boolean>
-  data: Ref
-  state: DeltaState
-}
-
-// Install RPC closures for each top-level method on `target`. Idempotent —
-// safe to call after every `entry:init` and after any root-replace mutation
-// that rebuilds the data object. Defines non-enumerable so muon delta `apply`
-// never tries to read or replace these keys (server side never serializes
-// them in the first place).
-function injectMethods(
-  ctx: Context,
-  entryRandomId: string,
-  target: any,
-  methods: string[] | undefined,
-) {
-  if (!target || typeof target !== 'object' || !methods?.length) return
-  for (const name of methods) {
-    Object.defineProperty(target, name, {
-      value: (...args: any[]) => ctx.client.rpc.call(entryRandomId, name, args),
-      enumerable: false,
-      configurable: true,
-      writable: false,
-    })
-  }
+  state: Ref
+  delta: DeltaState
 }
 
 export default class LoaderService {
@@ -88,7 +91,7 @@ export default class LoaderService {
   public entries = shallowReactive<Dict<LoadState>>({})
 
   /**
-   * Resolves after the first `entry:init` registers all entry data + methods.
+   * Resolves after the first `entry:init` registers the state of all entries.
    * Gates `ctx.client.mount()` (i.e. first paint).
    */
   public initTask: Promise<void>
@@ -122,9 +125,6 @@ export default class LoaderService {
    */
   public initialStatus: number | undefined
 
-  // Map of webui Entry.id → method names (kept so we can re-inject after a
-  // root replace mutation rebuilds entry.data.value).
-  private _methods: Dict<string[]> = Object.create(null)
   private _pending = 0
   private _initFired = false
 
@@ -151,12 +151,11 @@ export default class LoaderService {
     ctx.on('entry:delta', ({ id, ...delta }) => {
       const entry = this.entries[id]
       if (!entry) return
-      const mutation = entry.state.load(delta)
-      const next = apply(entry.data.value, mutation)
-      // Root replace: muon returns the new root value; rebind and re-inject methods.
+      const mutation = entry.delta.load(delta)
+      const next = apply(entry.state.value, mutation)
+      // Root replace: muon returns the new root value.
       if (mutation.path.length === 0 && mutation.kind.type === 'replace') {
-        entry.data.value = next
-        injectMethods(this.ctx, id, entry.data.value, this._methods[id])
+        entry.state.value = next
       }
     })
 
@@ -173,7 +172,6 @@ export default class LoaderService {
             const $entry = this.entries[key]
             if ($entry) {
               delete this.entries[key]
-              delete this._methods[key]
               for (const fiber of Object.values($entry.fibers)) {
                 fiber.dispose()
               }
@@ -181,9 +179,9 @@ export default class LoaderService {
             return
           }
 
-          const { files, entryId, data, cursor, methods } = body
-          const state = new DeltaState()
-          if (cursor) state.restore(cursor)
+          const { files, entryId, state, cursor } = body
+          const delta = new DeltaState()
+          if (cursor) delta.restore(cursor)
 
           let $entry = this.entries[key]
           if ($entry) {
@@ -193,21 +191,19 @@ export default class LoaderService {
               delete $entry.fibers[url]
             }
             $entry.entryId = entryId
-            $entry.data.value = data
-            $entry.state = state
+            $entry.state.value = state
+            $entry.delta = delta
             $entry.done.value = false
           } else {
             $entry = this.entries[key] = {
+              id: key,
               done: ref(false),
               entryId,
-              data: ref(data),
+              state: ref(state),
               fibers: {},
-              state,
+              delta,
             }
           }
-
-          this._methods[key] = methods ?? []
-          injectMethods(this.ctx, key, $entry.data.value, methods)
 
           const ctx = this.ctx.extend({ $entry })
           const pending = files.filter((url) => !$entry!.fibers[url])

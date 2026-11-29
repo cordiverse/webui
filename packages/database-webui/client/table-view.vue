@@ -86,11 +86,11 @@ import { computed, ref, watch } from 'vue'
 import { useRpc } from '@cordisjs/client'
 import FieldType from './field-type.vue'
 import EditDialog, { type EditContext } from './edit-dialog.vue'
-import type { Data, FieldInfo, QueryResult, TableInfo } from '../src'
+import type { Expose, FieldInfo, QueryResult, State, TableInfo } from '../src'
 import type { TableTab } from './state'
 import { cacheKey, rowCache } from './state'
 
-const data = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const props = defineProps<{
   tab: TableTab
@@ -134,7 +134,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const result: QueryResult = await data.value!.query({
+    const result: QueryResult = await remote.query({
       table: props.tab.table,
       limit: props.tab.pageSize,
       offset: (props.tab.page - 1) * props.tab.pageSize,

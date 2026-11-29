@@ -25,7 +25,7 @@
           请在左侧选择插件。
         </k-empty>
 
-        <template v-else-if="currentEntry.name in ctx.manager.data.value.packages">
+        <template v-else-if="currentEntry.name in ctx.manager.state.value.packages">
           <k-content v-if="local.runtime === undefined">
             <h1>{{ currentEntry.name }}</h1>
             <k-comment>
@@ -62,7 +62,7 @@
 import { computed, ref, watch } from 'vue'
 import { useContext, useRouter, useRpc } from '@cordisjs/client'
 import TreeView from './tree.vue'
-import type { Data } from '../../src'
+import type { Expose, State } from '../../src'
 
 interface TabOption {
   id: string
@@ -71,11 +71,11 @@ interface TabOption {
 
 const ctx = useContext()
 const router = useRouter()
-const rpc = useRpc<Data>()
+const { remote } = useRpc<State, Expose>()
 
 const currentEntry = computed(() => ctx.manager.currentEntry)
 const currentRoute = computed(() => ctx.manager.currentRoute)
-const local = computed(() => ctx.manager.data.value.packages[ctx.manager.currentEntry?.name!])
+const local = computed(() => ctx.manager.state.value.packages[ctx.manager.currentEntry?.name!])
 
 const tree = ref<InstanceType<typeof TreeView>>()
 
@@ -89,9 +89,9 @@ const routes = computed<TabOption[]>(() => {
 
 ctx.client.action.define('config.tree', currentEntry)
 
-watch(local, (value) => {
+watch(local, async (value) => {
   if (!value || value.runtime) return
-  rpc.value?.getPackageRuntime({ name: value.package.name })
+  await remote.getPackageRuntime({ name: value.package.name })
 }, { immediate: true })
 
 function gotoPath(path: string) {

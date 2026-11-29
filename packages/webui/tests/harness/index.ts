@@ -1,9 +1,10 @@
-import { Context } from 'cordis'
+import { Context, Fiber } from 'cordis'
 import { mount, VueWrapper } from '@vue/test-utils'
 import LoggerConsole from '@cordisjs/logger-console'
 import { createSocketBridge, SocketBridge } from '../../src/bridge.ts'
 import { TestWebUI } from './test-webui.ts'
 import type { Component } from 'vue'
+import type { EntryRpc } from '@cordisjs/client'
 
 export interface HarnessOptions {
   plugins?: Array<[plugin: any, config?: any]>
@@ -19,7 +20,8 @@ export interface Harness {
   kContext: any
   kRoute: any
   kRouter: any
-  loadEntry: (entryId: string, apply: (ctx: Context, data: any) => void) => Promise<{ ctx: Context }>
+  /** Apply a plugin of an entry as the loader does, with the {@link EntryRpc} of the entry as its config. */
+  loadEntry: (id: string, apply: (ctx: Context, config: EntryRpc) => void) => Promise<Fiber>
   mount: (component: Component, options?: { entryCtx?: Context; props?: any }) => VueWrapper<any>
   cleanup: () => Promise<void>
 }
@@ -34,7 +36,7 @@ export async function createHarness(opts: HarnessOptions = {}): Promise<Harness>
   // chain; createClient internally runs `app.use(Element)` and we want the
   // mock module to win.
   const Client = await import('@cordisjs/client')
-  const { createClient, connect, kContext, kRoute, kRouter } = Client
+  const { applyEntry, createClient, connect, kContext, kRoute, kRouter } = Client
 
   const ctx = createClient()
   const bridge = createSocketBridge()
@@ -61,14 +63,13 @@ export async function createHarness(opts: HarnessOptions = {}): Promise<Harness>
     kContext,
     kRoute,
     kRouter,
-    async loadEntry(entryId, applyFn) {
-      const $entry = ctx.client.loader.entries[entryId]
-      if (!$entry) throw new Error(`no such entry: ${entryId}`)
-      const childCtx = ctx.extend({ $entry })
-      const fiber = await childCtx.use(applyFn, $entry.data.value)
-      $entry.fibers['__test__'] = fiber as any
+    async loadEntry(id, applyFn) {
+      const $entry = ctx.client.loader.entries[id]
+      if (!$entry) throw new Error(`no such entry: ${id}`)
+      const fiber = await applyEntry(ctx.extend({ $entry }), applyFn)
+      $entry.fibers['__test__'] = fiber
       $entry.done.value = true
-      return { ctx: childCtx }
+      return fiber
     },
     mount(component, { entryCtx, props } = {}) {
       return mount(component, {

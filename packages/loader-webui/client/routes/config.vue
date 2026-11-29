@@ -17,12 +17,12 @@
 import { computed } from 'vue'
 import { useContext, useRpc } from '@cordisjs/client'
 import { formProps } from './utils'
-import { Data } from '../../src'
+import { Expose, State } from '../../src'
 
 const ctx = useContext()
-const data = useRpc<Data>()
+const { state } = useRpc<State, Expose>()
 
 const currentEntry = computed(() => ctx.manager.currentEntry!)
-const local = computed(() => data.value.packages[currentEntry.value.name])
+const local = computed(() => state.value.packages[currentEntry.value.name])
 
 </script>

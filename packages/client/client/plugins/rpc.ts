@@ -1,20 +1,17 @@
 import { Context, Fiber, FiberState, Service } from 'cordis'
 import { defineProperty } from 'cosmokit'
 import { watch } from 'vue'
+import { encode } from '@cordisjs/codec'
 import type { RpcRequest, RpcResponse, RpcStep } from '@cordisjs/webui/shared'
 
 /** the marker of a remote expression */
 export const kChain = Symbol('cordis.client.chain')
 
-// A function, or an expression that has not been awaited, cannot be sent.
-function checkArgument(key: string, value: any) {
-  if (value?.[kChain]) {
+// An expression that has not been awaited cannot be sent.
+function checkFunction(value: Function) {
+  if ((value as any)[kChain]) {
     throw new TypeError('cannot send a remote expression, await it first')
   }
-  if (typeof value === 'function') {
-    throw new TypeError('cannot send a function')
-  }
-  return value
 }
 
 interface Pending {
@@ -60,9 +57,9 @@ export default class RpcService {
     const socket = this.ctx.client.socket.value
     if (!socket) return Promise.reject(new Error('socket not connected'))
     const sn = ++this._sn
-    let payload: string
+    let payload: Uint8Array
     try {
-      payload = JSON.stringify({ type: 'rpc:request', body: { sn, id, chain } satisfies RpcRequest }, checkArgument)
+      payload = encode({ type: 'rpc:request', body: { sn, id, chain } satisfies RpcRequest }, { function: checkFunction })
     } catch (error) {
       return Promise.reject(error)
     }

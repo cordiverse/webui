@@ -57,6 +57,7 @@
     "yakumo": "^4.0.0"
   },
   "dependencies": {
+    "@cordisjs/codec": "^0.1.0",
     "@cordisjs/muon": "^0.2.2",
     "@cordisjs/ui-components": "0.4.0",
     "@cordisjs/unyaml": "^3.0.0",

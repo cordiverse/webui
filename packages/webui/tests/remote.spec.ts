@@ -69,6 +69,9 @@ describe('remote', () => {
     await harness.cleanup()
   })
 
+  // `expect().rejects` calls a function, which a remote expression is, so an
+  // expression is passed to it as the promise that `then()` returns.
+
   async function sync(entry: Entry) {
     await until(() => !!harness.ctx.client.loader.entries[entry.id])
   }
@@ -143,15 +146,39 @@ describe('remote', () => {
 
   it('rejects a function or an expression as an argument without sending it', async () => {
     const { counter } = await setupCounter()
-    await expect(counter.add(counter.value)).rejects.toThrow(/await it first/)
-    await expect(counter.add({ delta: counter.value } as any)).rejects.toThrow(/await it first/)
-    await expect(counter.add((() => 1) as any)).rejects.toThrow(/cannot send a function/)
+    await expect(counter.add(counter.value).then()).rejects.toThrow(/await it first/)
+    await expect(counter.add({ delta: counter.value } as any).then()).rejects.toThrow(/await it first/)
+    await expect(counter.add((() => 1) as any).then()).rejects.toThrow(/cannot send a function/)
     expect(await counter.add(await counter.value)).toBe(0)
+  })
+
+  it('transmits values beyond JSON in arguments and results', async () => {
+    const { rpc } = await setup({ echo: (value: unknown) => value })
+    const value = {
+      big: 2n ** 70n,
+      date: new Date(0),
+      map: new Map([['a', new Set([1])]]),
+      bytes: new Uint8Array([1, 2, 3]),
+    }
+    const result = await rpc().remote.echo(value)
+    expect(result).toEqual(value)
+    expect(result.bytes.constructor).toBe(Uint8Array)
+  })
+
+  it('rejects a result that cannot be encoded', async () => {
+    const { rpc } = await setup({ method: () => ({ apply() {} }) })
+    await expect(rpc().remote.method().then()).rejects.toThrow(/cannot serialize the result: cannot send a function/)
+  })
+
+  it('drops a frame that cannot be decoded', async () => {
+    const { rpc } = await setup({ echo: (value: unknown) => value })
+    harness.ctx.client.socket.value!.send(new TextEncoder().encode('not msgpack'))
+    expect(await rpc().remote.echo(1)).toBe(1)
   })
 
   it('rejects with the message and the code of the error', async () => {
     const { counter } = await setupCounter()
-    await expect(counter.fail()).rejects.toMatchObject({ message: 'denied', code: 'PermissionDenied' })
+    await expect(counter.fail().then()).rejects.toMatchObject({ message: 'denied', code: 'PermissionDenied' })
   })
 
   it('rejects a missing entry or member', async () => {
@@ -168,7 +195,7 @@ describe('remote', () => {
 
   it('has no members if the entry exposes nothing', async () => {
     const { rpc } = await setup()
-    await expect(rpc().remote.anything()).rejects.toMatchObject({ code: 'member-unavailable' })
+    await expect(rpc().remote.anything().then()).rejects.toMatchObject({ code: 'member-unavailable' })
   })
 
   it('is not taken as a thenable', async () => {
@@ -217,7 +244,7 @@ describe('remote', () => {
     const request = vi.spyOn(harness.ctx.client.rpc, 'request')
     const result = rpc().remote.ping()
     await fiber.dispose()
-    await expect(result).rejects.toThrow(/inactive plugin/)
+    await expect(result.then()).rejects.toThrow(/inactive plugin/)
     expect(request).not.toHaveBeenCalled()
   })
 
@@ -237,7 +264,7 @@ describe('remote', () => {
 
     const disposed = fiber.dispose()
     const request = vi.spyOn(harness.ctx.client.rpc, 'request')
-    await expect(remote.ping()).rejects.toThrow(/inactive plugin/)
+    await expect(remote.ping().then()).rejects.toThrow(/inactive plugin/)
     expect(request).not.toHaveBeenCalled()
     resume!()
     await disposed
@@ -252,7 +279,7 @@ describe('remote', () => {
 
     await dep.dispose()
     const request = vi.spyOn(harness.ctx.client.rpc, 'request')
-    await expect(rpc().remote.ping()).rejects.toThrow(/inactive plugin/)
+    await expect(rpc().remote.ping().then()).rejects.toThrow(/inactive plugin/)
     expect(request).not.toHaveBeenCalled()
 
     dep = await provide()

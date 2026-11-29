@@ -1,12 +1,15 @@
 import type { ClientConfig, WebSocket } from '@cordisjs/webui'
 import { markRaw } from 'vue'
 import { Context } from 'cordis'
+import { decode, encode } from '@cordisjs/codec'
 
 declare const CLIENT_CONFIG: ClientConfig
 export const global = CLIENT_CONFIG
 
 export function connect(ctx: Context, callback: () => WebSocket) {
   const value = callback()
+  // frames are binary, which a browser delivers as `Blob` by default
+  if ('binaryType' in value) value.binaryType = 'arraybuffer'
 
   let sendTimer: number
   let closeTimer: number
@@ -15,7 +18,7 @@ export function connect(ctx: Context, callback: () => WebSocket) {
 
     clearTimeout(sendTimer)
     sendTimer = +setTimeout(() => {
-      value?.send(JSON.stringify({ type: 'ping' }))
+      value?.send(encode({ type: 'ping' }))
     }, global.heartbeat.interval)
 
     clearTimeout(closeTimer)
@@ -28,7 +31,7 @@ export function connect(ctx: Context, callback: () => WebSocket) {
     ctx.client.socket.value = undefined
     console.log('[cordis] websocket disconnected, will retry in 1s...')
     setTimeout(() => {
-      connect(ctx, callback).then(location.reload, () => {
+      connect(ctx, callback).then(() => location.reload(), () => {
         console.log('[cordis] websocket disconnected, will retry in 1s...')
       })
     }, 1000)
@@ -36,7 +39,15 @@ export function connect(ctx: Context, callback: () => WebSocket) {
 
   value.addEventListener('message', (ev) => {
     refresh()
-    const data = JSON.parse(ev.data)
+    let data: any
+    try {
+      if (typeof ev.data === 'string') throw new TypeError('unexpected text frame')
+      data = decode(ev.data)
+      if (typeof data !== 'object' || data === null) throw new TypeError('unexpected message')
+    } catch (error) {
+      console.warn('[cordis] cannot decode the frame:', error)
+      return
+    }
     if (data.type !== 'pong') {
       console.debug('↓%c', 'color:purple', data.type, data.body)
     }

@@ -36,7 +36,8 @@ export namespace WebSocket {
   }
 
   export interface MessageEvent extends Event {
-    data: string
+    /** a binary frame; a text frame, which the protocol does not use, is a string */
+    data: ArrayBuffer | Uint8Array | string
   }
 
   export interface ErrorEvent extends Event {
@@ -48,8 +49,9 @@ export interface WebSocket {
   readonly url?: string
   readonly protocol?: string
   readonly readyState?: number
+  binaryType?: string
   close(code?: number, reason?: string): void
-  send(data: string): void
+  send(data: Uint8Array): void
   dispatchEvent?(event: any): boolean
   addEventListener<K extends keyof WebSocket.EventMap>(type: K, listener: (event: WebSocket.EventMap[K]) => void): void
   removeEventListener<K extends keyof WebSocket.EventMap>(type: K, listener: (event: WebSocket.EventMap[K]) => void): void

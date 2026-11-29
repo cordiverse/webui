@@ -1,0 +1,33 @@
+{
+  "name": "@cordisjs/codec",
+  "description": "MessagePack codec for the messages of Cordis WebUI",
+  "version": "0.1.0",
+  "sideEffects": false,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib"
+  ],
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cordiverse/webui.git",
+    "directory": "packages/codec"
+  },
+  "bugs": {
+    "url": "https://github.com/cordiverse/webui/issues"
+  },
+  "homepage": "https://github.com/cordiverse/webui/tree/main/packages/codec",
+  "dependencies": {
+    "@msgpack/msgpack": "~3.1.3"
+  }
+}

@@ -16,5 +16,8 @@
     "@cordisjs/timer": "^2.0.0-rc.0",
     "@cordisjs/webui": "portal:../../../../webui",
     "cordis": "^4.0.0-rc.14"
+  },
+  "resolutions": {
+    "@cordisjs/codec": "portal:../../../../codec"
   }
 }

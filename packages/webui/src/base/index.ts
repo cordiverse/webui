@@ -1,6 +1,7 @@
 import { Context, Service } from 'cordis'
 import { Dict } from 'cosmokit'
 import { pathToRegexp } from 'path-to-regexp'
+import { encode } from '@cordisjs/codec'
 import { Client } from './client.ts'
 import { Entry } from './entry.ts'
 import { WebSocket } from './types.ts'
@@ -152,7 +153,7 @@ export abstract class WebUI extends Service {
   }
 
   broadcast(type: string, body: any) {
-    const payload = JSON.stringify({ type, body })
+    const payload = encode({ type, body })
     for (const client of Object.values(this.clients)) {
       client.socket.send(payload)
     }

@@ -31,7 +31,9 @@ export type RpcStep = string | any[] | { new: any[] }
 /**
  * The evaluation of an expression on the members that the entry of `id`
  * exposes. The result of an expression whose value is an async iterable is
- * the array of its items.
+ * the array of its items. Arguments and results are encoded by
+ * `@cordisjs/codec`, which keeps values such as `bigint`, `Date`, `Map` and
+ * binary data, and rejects functions without `toJSON()`.
  */
 export interface RpcRequest {
   /** unique within a connection, and echoed by the response */
@@ -46,6 +48,10 @@ export type RpcResponse =
   | { sn: number; ok: true; value: any }
   | { sn: number; ok: false; message: string; code?: string }
 
+/**
+ * The messages, each sent as a binary WebSocket frame of `{ type, body }`
+ * encoded by `@cordisjs/codec`.
+ */
 export interface Events {
   'entry:init'(data: EntryInit): void
   'entry:delta'(data: EntryDelta): void

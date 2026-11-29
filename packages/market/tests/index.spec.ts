@@ -4,6 +4,7 @@ import Fs from '@cordisjs/fs'
 import NodeFs from '@cordisjs/fs-node'
 import Loader from '@cordisjs/loader'
 import { WebSocket } from 'ws'
+import { decode, encode } from '@cordisjs/codec'
 import { pathToFileURL } from 'node:url'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -46,7 +47,7 @@ async function openClient(serverPort: number) {
   const ws = new WebSocket(`ws://127.0.0.1:${serverPort}/api`)
   const messages: any[] = []
   ws.on('message', (data) => {
-    try { messages.push(JSON.parse(data.toString())) } catch {}
+    try { messages.push(decode(data as Uint8Array)) } catch {}
   })
   await new Promise<void>((resolve, reject) => {
     ws.once('open', () => resolve())
@@ -71,7 +72,7 @@ function findEntryId(messages: any[], predicate: (state: any) => boolean): strin
 
 async function rpcCall(ws: WebSocket, messages: any[], entryId: string, method: string, args: any[]): Promise<any> {
   const sn = ++_sn
-  ws.send(JSON.stringify({ type: 'rpc:request', body: { sn, id: entryId, chain: [method, args] } }))
+  ws.send(encode({ type: 'rpc:request', body: { sn, id: entryId, chain: [method, args] } }))
   return new Promise((resolve, reject) => {
     const t0 = Date.now()
     const iv = setInterval(() => {

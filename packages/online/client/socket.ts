@@ -34,10 +34,10 @@ type Listener<T> = (event: T) => void
 export class WorkerBridgeSocket implements AbstractWebSocket {
   readyState: number = CONNECTING
   __suppressReconnect = false
-  __sent: string[] = []
+  __sent: Uint8Array[] = []
 
-  private outbox: string[] = []
-  private inbox: string[] = []
+  private outbox: Uint8Array[] = []
+  private inbox: Uint8Array[] = []
   private listeners: {
     open: Set<Listener<AbstractWebSocket.Event>>
     message: Set<Listener<AbstractWebSocket.MessageEvent>>
@@ -55,7 +55,7 @@ export class WorkerBridgeSocket implements AbstractWebSocket {
         this.handlePeerClose(data.code ?? 1006, data.reason ?? '')
         return
       }
-      if (typeof data !== 'string') return  // ignore anything we don't recognise
+      if (!(data instanceof Uint8Array)) return  // ignore anything we don't recognise
       if (this.readyState !== OPEN) {
         this.inbox.push(data)
         return
@@ -77,11 +77,14 @@ export class WorkerBridgeSocket implements AbstractWebSocket {
     (this.listeners[type] as Set<any>).delete(listener)
   }
 
-  send(data: string): void {
+  send(data: Uint8Array): void {
     if (this.readyState === CLOSED) return
     this.__sent.push(data)
     if (this.readyState !== OPEN) {
-      this.outbox.push(data)
+      // A WebSocket sends the content at the time of the call, which
+      // `postMessage()` clones only when it is called. The constructor copies
+      // the bytes, while `slice()` of a `Buffer` returns a view.
+      this.outbox.push(new Uint8Array(data))
       return
     }
     this.port.postMessage(data)
@@ -135,7 +138,7 @@ export class WorkerBridgeSocket implements AbstractWebSocket {
     })
   }
 
-  private deliverMessage(data: string): void {
+  private deliverMessage(data: Uint8Array): void {
     const event: AbstractWebSocket.MessageEvent = { type: 'message', target: this, data }
     for (const fn of [...this.listeners.message]) fn(event)
   }

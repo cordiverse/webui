@@ -6,7 +6,7 @@ type Listener<T> = (event: T) => void
 
 class BridgeSocketImpl implements AbstractWebSocket {
   readyState: number = CONNECTING
-  __sent: string[] = []
+  __sent: Uint8Array[] = []
   __suppressReconnect = false
 
   peer!: BridgeSocketImpl
@@ -15,7 +15,7 @@ class BridgeSocketImpl implements AbstractWebSocket {
   // when __open() is called. Mirrors the spirit of real WebSocket buffering
   // without throwing on early sends — WebUI.accept(socket) sends `entry:init`
   // immediately, before the bridge consumer has a chance to call __open().
-  private outbox: string[] = []
+  private outbox: Uint8Array[] = []
 
   private listeners: {
     open: Set<Listener<AbstractWebSocket.Event>>
@@ -36,8 +36,11 @@ class BridgeSocketImpl implements AbstractWebSocket {
     (this.listeners[type] as Set<any>).delete(listener)
   }
 
-  send(data: string): void {
+  send(data: Uint8Array): void {
     if (this.readyState === CLOSED) return
+    // A WebSocket sends the content at the time of the call. The constructor
+    // copies the bytes, while `slice()` of a `Buffer` returns a view.
+    data = new Uint8Array(data)
     this.__sent.push(data)
     if (this.readyState !== OPEN) {
       this.outbox.push(data)
@@ -46,7 +49,7 @@ class BridgeSocketImpl implements AbstractWebSocket {
     this.deliver(data)
   }
 
-  private deliver(data: string): void {
+  private deliver(data: Uint8Array): void {
     const peer = this.peer
     queueMicrotask(() => {
       if (peer.readyState !== OPEN) return
@@ -98,7 +101,7 @@ class BridgeSocketImpl implements AbstractWebSocket {
 export interface BridgeSocket extends AbstractWebSocket {
   __open(): void
   __suppressReconnect: boolean
-  __sent: string[]
+  __sent: Uint8Array[]
   readyState: number
 }
 

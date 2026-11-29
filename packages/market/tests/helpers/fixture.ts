@@ -73,9 +73,11 @@ export async function setupFixture(options: SetupOptions): Promise<Fixture> {
 
   const manifestPath = join(cwd, 'package.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8'))
-  for (const [name, spec] of Object.entries<string>(manifest.dependencies)) {
-    if (!spec.startsWith('portal:')) continue
-    manifest.dependencies[name] = 'portal:' + resolve(srcFixture, spec.slice(7))
+  for (const field of ['dependencies', 'resolutions']) {
+    for (const [name, spec] of Object.entries<string>(manifest[field] ?? {})) {
+      if (!spec.startsWith('portal:')) continue
+      manifest[field][name] = 'portal:' + resolve(srcFixture, spec.slice(7))
+    }
   }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 

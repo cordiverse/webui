@@ -72,6 +72,7 @@
     "vite": "^7.3.2"
   },
   "dependencies": {
+    "@cordisjs/codec": "^0.1.0",
     "@cordisjs/fetch-file": "^1.0.3",
     "@cordisjs/muon": "^0.2.2",
     "cosmokit": "^1.8.1",

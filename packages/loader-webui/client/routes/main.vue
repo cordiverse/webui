@@ -85,7 +85,8 @@ const current = computed(() => ctx.manager.currentEntry)
 const local = computed(() => ctx.manager.state.value.packages[current.value?.name!])
 const change = computed(() => ctx.manager.changes[current.value?.id!])
 const env = computed(() => ctx.manager.getEnvInfo(current.value)!)
-const isActive = computed(() => current.value?.state === FiberState.ACTIVE)
+// `ACTIVE` or `UPDATING`, i.e. `fiber.isReady`
+const isActive = computed(() => current.value?.state === FiberState.ACTIVE || current.value?.state === FiberState.UPDATING)
 
 const desc = computed(() => {
   return tt(local?.value.runtime?.usage ?? local?.value.manifest.description)

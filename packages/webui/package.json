@@ -54,7 +54,7 @@
   },
   "peerDependencies": {
     "@cordisjs/client": "0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "peerDependenciesMeta": {
     "@cordisjs/client": {
@@ -63,12 +63,12 @@
   },
   "devDependencies": {
     "@cordisjs/client": "0.10.0",
-    "@cordisjs/fs": "^2.0.0-rc.1",
-    "@cordisjs/hmr": "^2.0.0-rc.1",
-    "@cordisjs/loader": "^1.0.0-rc.11",
-    "@cordisjs/logger-console": "^1.0.2",
-    "@cordisjs/server": "^2.0.0-rc.0",
-    "cordis": "^4.0.0-rc.14",
+    "@cordisjs/fs": "^2.0.0-rc.2",
+    "@cordisjs/hmr": "^2.0.0-rc.2",
+    "@cordisjs/logger-console": "^2.0.0-rc.0",
+    "@cordisjs/server": "^2.0.0-rc.1",
+    "@cordisjs/spec": "^1.0.0-rc.0",
+    "cordis": "^4.0.0-rc.15",
     "vite": "^7.3.2"
   },
   "dependencies": {

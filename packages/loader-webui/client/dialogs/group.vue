@@ -43,7 +43,8 @@ async function action() {
     name: '@cordisjs/group',
     parent: createGroup.value,
     label: input.value || undefined,
-    config: [],
+    // the members of a group are evaluated by their own specs (`!!raw` in YAML)
+    config: { __rawValue: [] },
   })
   router.replace('/plugins/' + id)
   ctx.manager.dialogCreateGroup = undefined

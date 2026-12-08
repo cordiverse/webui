@@ -21,7 +21,8 @@ export interface Harness {
   kRoute: any
   kRouter: any
   /** Apply a plugin of an entry as the loader does, with the {@link EntryRpc} of the entry as its config. */
-  loadEntry: (id: string, apply: (ctx: Context, config: EntryRpc) => void) => Promise<Fiber>
+  /** Apply a plugin to the entry `id`, and return its fiber without waiting for it. */
+  loadEntry: (id: string, apply: (ctx: Context, config: EntryRpc) => void) => Fiber
   mount: (component: Component, options?: { entryCtx?: Context; props?: any }) => VueWrapper<any>
   cleanup: () => Promise<void>
 }
@@ -63,10 +64,10 @@ export async function createHarness(opts: HarnessOptions = {}): Promise<Harness>
     kContext,
     kRoute,
     kRouter,
-    async loadEntry(id, applyFn) {
+    loadEntry(id, applyFn) {
       const $entry = ctx.client.loader.entries[id]
       if (!$entry) throw new Error(`no such entry: ${id}`)
-      const fiber = await applyEntry(ctx.extend({ $entry }), applyFn)
+      const fiber = applyEntry(ctx.extend({ $entry }), applyFn)
       $entry.fibers['__test__'] = fiber
       $entry.done.value = true
       return fiber

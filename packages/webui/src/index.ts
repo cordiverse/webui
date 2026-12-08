@@ -3,7 +3,6 @@ import { Dict, Time } from 'cosmokit'
 import type {} from '@cordisjs/server'
 import type {} from '@cordisjs/fs'
 import type {} from '@cordisjs/hmr'
-import type { EntryOptions } from '@cordisjs/loader'
 import type { FileSystemServeOptions, ViteDevServer, Logger as ViteLogger } from 'vite'
 import { extname, join, relative, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
@@ -40,7 +39,6 @@ export interface ClientConfig {
   endpoint: string
   static?: boolean
   heartbeat?: HeartbeatConfig
-  plugins?: EntryOptions[]
   online?: {
     enabled: boolean
     version: string
@@ -142,7 +140,8 @@ class NodeWebUI extends WebUI {
     const { url } = entry.manifest!
     const hmr = this.ctx.get('std:hmr')
     const fs = entry.ctx.get('std:fs')
-    if (!url.startsWith('file:') || !hmr?.config.watch.enabled || !fs) return
+    // `config` of `std:hmr` is protected since cordis 4.0.0-rc.15
+    if (!url.startsWith('file:') || !hmr?.['config'].watch.enabled || !fs) return
     fs.watch(url).on('change', () => {
       const path = relative(hmr.baseDir, fileURLToPath(url))
       this.ctx.logger('hmr').info('reload webui entry manifest at %C', path)

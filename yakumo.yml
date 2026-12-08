@@ -1,4 +1,5 @@
-- name: yakumo
+- id: yakumo
+  name: yakumo
   config:
     pipeline:
       build:
@@ -7,7 +8,11 @@
         - client
       clean:
         - tsc --clean
-- name: yakumo-esbuild
-- name: yakumo-vitest
-- name: yakumo-tsc
-- name: '@cordisjs/client/yakumo'
+- id: esbuild
+  name: yakumo-esbuild
+- id: vitest
+  name: yakumo-vitest
+- id: tsc
+  name: yakumo-tsc
+- id: client
+  name: '@cordisjs/client/yakumo'

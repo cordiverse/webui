@@ -1,9 +1,9 @@
 import { Context } from 'cordis'
 import { Dict } from 'cosmokit'
 import type { Http } from '@cordisjs/http'
-import type {} from '@cordisjs/webui'
+import { locate } from '@cordisjs/webui'
 import type {} from '@cordisjs/server'
-import * as ServerProxy from '@cordisjs/server-proxy'
+import ServerProxy from '@cordisjs/server-proxy'
 import type { WebSocket as UndiciWebSocket } from 'undici'
 import z from 'schemastery'
 
@@ -142,7 +142,7 @@ export async function apply(ctx: Context, config: Config) {
     const method = String(init.method ?? 'GET').toUpperCase()
     const requestHeaders = headersToDict(init.headers as any)
     const fiber = this?.ctx?.fiber
-    const source = fiber ? ctx.get('loader')?.locate(fiber) : undefined
+    const source = fiber ? locate(fiber.ctx) : undefined
 
     const record: HistoryEntry = {
       id: ++nextId,
@@ -213,7 +213,7 @@ export async function apply(ctx: Context, config: Config) {
   ctx.on('http/websocket', function (this: Http, url, init, _config, next) {
     const requestHeaders = headersToDict(init.headers as any)
     const fiber = this?.ctx?.fiber
-    const source = fiber ? ctx.get('loader')?.locate(fiber) : undefined
+    const source = fiber ? locate(fiber.ctx) : undefined
     const socket = next()
     const record: HistoryEntry = {
       id: ++nextId,

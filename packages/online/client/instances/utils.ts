@@ -55,7 +55,8 @@ interface EntryOptions {
   name: string
   label?: string
   disabled?: boolean
-  config?: EntryOptions[] | Record<string, unknown>
+  /** The members of a group are wrapped as `!!raw` (`{ __rawValue }` in JSON). */
+  config?: { __rawValue: EntryOptions[] } | Record<string, unknown>
 }
 
 function randomId() {
@@ -82,10 +83,12 @@ function defaultConfig(): EntryOptions[] {
       id: randomId(),
       name: '@cordisjs/group',
       label: 'WebUI',
-      config: [
-        { id: randomId(), name: '@cordisjs/loader-webui' },
-        { id: randomId(), name: '@cordisjs/notifier' },
-      ],
+      config: {
+        __rawValue: [
+          { id: randomId(), name: '@cordisjs/loader-webui' },
+          { id: randomId(), name: '@cordisjs/notifier' },
+        ],
+      },
     },
   ]
 }

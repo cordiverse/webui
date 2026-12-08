@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import { DeltaState, observe } from '@cordisjs/muon'
 import type { EntryData } from '../../shared/index.d.ts'
+import { locate } from './spec.ts'
 
 export namespace Entry {
   export interface Files {
@@ -192,7 +193,7 @@ export class Entry<S extends object = any, E extends object = any> {
     try {
       return {
         files: this.ctx.webui.getEntryFiles(this),
-        entryId: this.ctx.get('loader')?.locate(),
+        entryId: locate(this.ctx),
         state: this.state,
         cursor: this.delta.snapshot(),
       }

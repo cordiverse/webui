@@ -75,16 +75,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cordisjs/cli@npm:^5.0.0-rc.0":
-  version: 5.0.0-rc.0
-  resolution: "@cordisjs/cli@npm:5.0.0-rc.0"
+"@cordisjs/cli@npm:^5.0.0-rc.1":
+  version: 5.0.0-rc.1
+  resolution: "@cordisjs/cli@npm:5.0.0-rc.1"
   dependencies:
     cosmokit: "npm:^1.8.1"
     kleur: "npm:^4.1.5"
   peerDependencies:
-    "@cordisjs/loader": ^1.0.0-rc.11
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/7f4c77bf5c37b709b6b9aa2e0de5e6d3bea4b226785dd29dcfa1a1049426d0caa425279cf0fbb9ed06fa6839be75dd09dcb0181b9f110764832809e1e4b0e3c1
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/d12218359703c96fc5dab7d4b73ba37676c9e5c545f0e9fa9caa3715b3500b0b818aff9513268e686b9984ae5f5c9f22e1c08f41b7955fd1c98fdbcc29d266ef
   languageName: node
   linkType: hard
 
@@ -92,16 +91,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cordisjs/client@workspace:packages/client"
   dependencies:
-    "@cordisjs/cli": "npm:^5.0.0-rc.0"
+    "@cordisjs/cli": "npm:^5.0.0-rc.1"
     "@cordisjs/codec": "npm:^0.1.0"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
     "@cordisjs/muon": "npm:^0.2.2"
     "@cordisjs/ui-components": "npm:0.4.0"
     "@cordisjs/unyaml": "npm:^3.0.0"
     "@vitejs/plugin-vue": "npm:^6.0.11"
     "@vueuse/core": "npm:^15.0.0"
     cac: "npm:^7.1.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     element-plus: "npm:^2.14.8"
     marked-vue: "npm:^1.3.0"
@@ -110,9 +108,9 @@ __metadata:
     unocss: "npm:^66.13.0"
     vite: "npm:^7.3.2"
     vue: "npm:^3.5.45"
-    yakumo: "npm:^4.0.0"
+    yakumo: "npm:^5.0.0"
   peerDependencies:
-    yakumo: ^4.0.0
+    yakumo: ^5.0.0
   peerDependenciesMeta:
     yakumo:
       optional: true
@@ -136,13 +134,13 @@ __metadata:
     "@cordisjs/client": "npm:^0.10.0"
     "@cordisjs/database": "npm:^4.2.0"
     "@cordisjs/webui": "npm:^0.10.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
     "@cordisjs/database": ^4.2.0
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -208,32 +206,45 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cordisjs/fs@npm:^2.0.0-rc.1":
-  version: 2.0.0-rc.1
-  resolution: "@cordisjs/fs@npm:2.0.0-rc.1"
+"@cordisjs/fs@npm:^2.0.0-rc.2":
+  version: 2.0.0-rc.2
+  resolution: "@cordisjs/fs@npm:2.0.0-rc.2"
   dependencies:
     cosmokit: "npm:^1.8.1"
     picomatch: "npm:^4.0.3"
   peerDependencies:
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/ddbf0931456a9ff03a5111751dbe3ac7b98084960ccc1f6fdead201f3346a76287d6388c5caaba4a9eeb8b26103f1e3d838842e909bb11ecb1ad4609e36ccba4
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/0e535c5ddca8d5cc0896444781afde3d1f5d698a7d370f50556c644ef5232032c2ff2425d87591a7c0e218c9aff8308f4724ec1ede59ef8823ae235d4d54ab9c
   languageName: node
   linkType: hard
 
-"@cordisjs/hmr@npm:^2.0.0-rc.1":
-  version: 2.0.0-rc.1
-  resolution: "@cordisjs/hmr@npm:2.0.0-rc.1"
+"@cordisjs/group@npm:^2.0.0-rc.0":
+  version: 2.0.0-rc.0
+  resolution: "@cordisjs/group@npm:2.0.0-rc.0"
+  dependencies:
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    "@standard-schema/spec": "npm:^1.1.0"
+    cosmokit: "npm:^1.8.1"
+  peerDependencies:
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/1af853000a786203628c67ab68f39b349ff3ac6e780c2028cc0fc0654372f5832dd76ac009ad99fbb3c2412366fdc2b440fdd5528487893fdc8bf900822e4c20
+  languageName: node
+  linkType: hard
+
+"@cordisjs/hmr@npm:^2.0.0-rc.2":
+  version: 2.0.0-rc.2
+  resolution: "@cordisjs/hmr@npm:2.0.0-rc.2"
   dependencies:
     "@babel/code-frame": "npm:^7.29.0"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    cordis: ^4.0.0-rc.14
+    "@cordisjs/fs": ^2.0.0-rc.2
+    cordis: ^4.0.0-rc.15
     node-addon-require-builtin: ^0.1.0
   peerDependenciesMeta:
     node-addon-require-builtin:
       optional: true
-  checksum: 10c0/b8d8fc8b5e62d5d8280711fa39af956cd2dded509d4db31a2a59f095fe18581841529cff0d1bf53dd5d5e1aa281ea522dc83171a03fee956d87e49aeafddeb83
+  checksum: 10c0/9832220e7063f5aa5bf7e2b473c8ccc67446b8e92890710f968dfb08095847a1e9635be596fd2997f5262d8ce479962f0365ebcf6712a79e5450f3dd62ce389c
   languageName: node
   linkType: hard
 
@@ -242,49 +253,50 @@ __metadata:
   resolution: "@cordisjs/http-webui@workspace:packages/http-webui"
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
-    "@cordisjs/http": "npm:^2.0.0-rc.0"
-    "@cordisjs/server": "npm:^2.0.0-rc.0"
-    "@cordisjs/server-proxy": "npm:^2.0.0-rc.1"
+    "@cordisjs/http": "npm:^2.0.0-rc.1"
+    "@cordisjs/server": "npm:^2.0.0-rc.1"
+    "@cordisjs/server-proxy": "npm:^2.0.0-rc.2"
     "@cordisjs/webui": "npm:^0.10.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/http": ^2.0.0-rc.0
-    "@cordisjs/server": ^2.0.0-rc.0
+    "@cordisjs/http": ^2.0.0-rc.1
+    "@cordisjs/server": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
-"@cordisjs/http@npm:^2.0.0-rc.0":
-  version: 2.0.0-rc.0
-  resolution: "@cordisjs/http@npm:2.0.0-rc.0"
+"@cordisjs/http@npm:^2.0.0-rc.1":
+  version: 2.0.0-rc.1
+  resolution: "@cordisjs/http@npm:2.0.0-rc.1"
   dependencies:
     "@cordisjs/fetch-file": "npm:^1.0.3"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
     undici: "*"
   peerDependenciesMeta:
     undici:
       optional: true
-  checksum: 10c0/50396582e4e7b7ef1c4ec9ebd28e2fb6b1dda7336528c8ba02b35f9a484d188a2b1251894bbafcfbf9f174e14e88f76dcbb2b69852f321c7324aa15e5be67031
+  checksum: 10c0/9fbb2838804706e1e8360c3ad4a641ab09b9cf30b875328e1da7880d142b25dae076cca33ebca6e02acaf473820903754cdf6d6b76a76418208f10a06c8e238a
   languageName: node
   linkType: hard
 
-"@cordisjs/include@npm:^2.0.0-rc.1":
-  version: 2.0.0-rc.1
-  resolution: "@cordisjs/include@npm:2.0.0-rc.1"
+"@cordisjs/include@npm:^2.0.0-rc.2":
+  version: 2.0.0-rc.2
+  resolution: "@cordisjs/include@npm:2.0.0-rc.2"
   dependencies:
+    "@cordisjs/group": "npm:^2.0.0-rc.0"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
     cosmokit: "npm:^1.8.1"
     yaml: "npm:^2.9.1"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    "@cordisjs/loader": ^1.0.0-rc.11
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/6323fbcc71af316312b009ff42431317315d01a90fb54d3c199d13a2ec8dd9eb0197038fa24bc46ad5b98b697e264c6bd7e113a999741b15bf17d241c1fe2fd2
+    "@cordisjs/fs": ^2.0.0-rc.2
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/5139155d8712f5c00710b5cd2f33e9adb4c2b79a4b5dd2fdec2eb75931ddffd8c4f4b543707d3b3a65e753716fd11d66820eba7fdb8286e4cc3d212a81170f06
   languageName: node
   linkType: hard
 
@@ -293,17 +305,18 @@ __metadata:
   resolution: "@cordisjs/insight@workspace:packages/insight"
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
-    "@cordisjs/timer": "npm:^2.0.0-rc.0"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    "@cordisjs/timer": "npm:^2.0.0-rc.1"
     "@cordisjs/webui": "npm:^0.10.0"
     "@types/d3-force": "npm:^3.0.10"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     d3-force: "npm:^3.0.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/timer": ^2.0.0-rc.0
+    "@cordisjs/timer": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -312,53 +325,35 @@ __metadata:
   resolution: "@cordisjs/loader-webui@workspace:packages/loader-webui"
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
-    "@cordisjs/timer": "npm:^2.0.0-rc.0"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    "@cordisjs/timer": "npm:^2.0.0-rc.1"
     "@cordisjs/webui": "npm:^0.10.0"
     "@npm/types": "npm:^2.1.0"
     "@types/pnpapi": "npm:^0.0.5"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     fast-glob: "npm:^3.3.3"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    "@cordisjs/loader": ^1.0.0-rc.11
-    "@cordisjs/timer": ^2.0.0-rc.0
+    "@cordisjs/fs": ^2.0.0-rc.2
+    "@cordisjs/spec": ^1.0.0-rc.0
+    "@cordisjs/timer": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
-"@cordisjs/loader@npm:^1.0.0-rc.11":
-  version: 1.0.0-rc.11
-  resolution: "@cordisjs/loader@npm:1.0.0-rc.11"
-  dependencies:
-    cosmokit: "npm:^1.8.1"
-  peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    cordis: ^4.0.0-rc.14
-    node-addon-require-builtin: ^0.1.0
-  peerDependenciesMeta:
-    "@cordisjs/fs":
-      optional: true
-    node-addon-require-builtin:
-      optional: true
-  checksum: 10c0/782722ee133b549c04f39b7cb061438a6c646506b42fbaee90a6d5555b399b633b65c88dcad3c85fc8103820c2b5bc92e22cc99c5995801f5d701a805269e58a
-  languageName: node
-  linkType: hard
-
-"@cordisjs/logger-console@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@cordisjs/logger-console@npm:1.0.2"
+"@cordisjs/logger-console@npm:^2.0.0-rc.0":
+  version: 2.0.0-rc.0
+  resolution: "@cordisjs/logger-console@npm:2.0.0-rc.0"
   dependencies:
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
     supports-color: "npm:^9.4.0"
   peerDependencies:
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/7ebeb6717d18383427c683d6a92223c8c43c844f6f646c451602447f124672b4e14f1aa3d4674d262aebe9b1e77b646556579088475c6253deb08fe834b1958f
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/f8888cba59a8d9a6b72cf230ce38cf5201a335d8cbd63b920e66fc8f00d8fc8130e7b603b0a0e1b002023c0eb98ad75ff1871314eca243b3abd1d35a544cb1d7
   languageName: node
   linkType: hard
 
@@ -367,20 +362,20 @@ __metadata:
   resolution: "@cordisjs/logger-webui@workspace:packages/logger-webui"
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
     "@cordisjs/loader-webui": "npm:^0.12.0"
-    "@cordisjs/logger-console": "npm:^1.0.2"
-    "@cordisjs/timer": "npm:^2.0.0-rc.0"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
+    "@cordisjs/timer": "npm:^2.0.0-rc.1"
     "@cordisjs/webui": "npm:^0.10.0"
     ansi_up: "npm:^6.0.6"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    "@cordisjs/timer": ^2.0.0-rc.0
+    "@cordisjs/fs": ^2.0.0-rc.2
+    "@cordisjs/timer": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -390,29 +385,29 @@ __metadata:
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
     "@cordisjs/codec": "npm:^0.1.0"
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
     "@cordisjs/fs-node": "npm:^1.0.0-rc.0"
-    "@cordisjs/http": "npm:^2.0.0-rc.0"
-    "@cordisjs/include": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
-    "@cordisjs/logger-console": "npm:^1.0.2"
-    "@cordisjs/server": "npm:^2.0.0-rc.0"
-    "@cordisjs/timer": "npm:^2.0.0-rc.0"
+    "@cordisjs/http": "npm:^2.0.0-rc.1"
+    "@cordisjs/include": "npm:^2.0.0-rc.2"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
+    "@cordisjs/server": "npm:^2.0.0-rc.1"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    "@cordisjs/timer": "npm:^2.0.0-rc.1"
     "@cordisjs/ui-market": "npm:^4.6.1"
     "@cordisjs/webui": "npm:^0.10.0"
     "@types/semver": "npm:^7.8.0"
     "@types/ws": "npm:^8.18.2"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
     semver: "npm:^7.8.6"
     vue: "npm:^3.5.45"
     ws: "npm:^8.23.0"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
-    "@cordisjs/http": ^2.0.0-rc.0
+    "@cordisjs/fs": ^2.0.0-rc.2
+    "@cordisjs/http": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -432,12 +427,12 @@ __metadata:
     "@cordisjs/element": "npm:^0.3.0"
     "@cordisjs/loader-webui": "npm:^0.12.0"
     "@cordisjs/webui": "npm:^0.10.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -447,11 +442,11 @@ __metadata:
   dependencies:
     "@cordisjs/client": "npm:0.10.0"
     "@cordisjs/fs": "npm:^1.3.7"
-    "@cordisjs/include": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
-    "@cordisjs/logger-console": "npm:^1.0.2"
+    "@cordisjs/include": "npm:^2.0.0-rc.2"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
     "@cordisjs/os": "npm:^1.0.2"
     "@cordisjs/path": "npm:^1.0.0"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
     "@cordisjs/ui-components": "npm:0.4.0"
     "@cordisjs/url": "npm:^1.0.3"
     "@cordisjs/webui": "npm:0.10.0"
@@ -459,7 +454,7 @@ __metadata:
     "@vitejs/plugin-vue": "npm:^6.0.6"
     "@vueuse/core": "npm:^14.3.0"
     buffer: "npm:^6.0.3"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     es-module-lexer: "npm:^2.0.0"
     events: "npm:^3.3.0"
@@ -470,10 +465,10 @@ __metadata:
     vue: "npm:^3.5.33"
   peerDependencies:
     "@cordisjs/client": 0.10.0
-    "@cordisjs/include": ^2.0.0-rc.1
-    "@cordisjs/loader": ^1.0.0-rc.11
+    "@cordisjs/include": ^2.0.0-rc.2
+    "@cordisjs/spec": ^1.0.0-rc.0
     "@cordisjs/webui": 0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
@@ -513,16 +508,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cordisjs/server-proxy@npm:^2.0.0-rc.1":
-  version: 2.0.0-rc.1
-  resolution: "@cordisjs/server-proxy@npm:2.0.0-rc.1"
+"@cordisjs/server-proxy@npm:^2.0.0-rc.2":
+  version: 2.0.0-rc.2
+  resolution: "@cordisjs/server-proxy@npm:2.0.0-rc.2"
   dependencies:
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/http": ^2.0.0-rc.0
-    "@cordisjs/server": ^2.0.0-rc.0
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/54ff08644919dee4fdf6f348e2b386485bfd9ae664a42bde34fbe17ce29f729d0011de06b7b3e79b65aef057b58123ace5a9a226104c03940d7187ddae35f3c3
+    "@cordisjs/http": ^2.0.0-rc.1
+    "@cordisjs/server": ^2.0.0-rc.1
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/4c32d0fe85776bcf90fa2e3918ef43c59b6cfbb8517a95848506d24e478b7530e3245787c2dc5085fbb5ca80f23e77291baeea5c2781adbc7e8b31e5fb437231
   languageName: node
   linkType: hard
 
@@ -531,22 +526,22 @@ __metadata:
   resolution: "@cordisjs/server-webui@workspace:packages/server-webui"
   dependencies:
     "@cordisjs/client": "npm:^0.10.0"
-    "@cordisjs/logger-console": "npm:^1.0.2"
-    "@cordisjs/server": "npm:^2.0.0-rc.0"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
+    "@cordisjs/server": "npm:^2.0.0-rc.1"
     "@cordisjs/webui": "npm:^0.10.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     schemastery: "npm:^3.18.0"
   peerDependencies:
-    "@cordisjs/server": ^2.0.0-rc.0
+    "@cordisjs/server": ^2.0.0-rc.1
     "@cordisjs/webui": ^0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   languageName: unknown
   linkType: soft
 
-"@cordisjs/server@npm:^2.0.0-rc.0":
-  version: 2.0.0-rc.0
-  resolution: "@cordisjs/server@npm:2.0.0-rc.0"
+"@cordisjs/server@npm:^2.0.0-rc.1":
+  version: 2.0.0-rc.1
+  resolution: "@cordisjs/server@npm:2.0.0-rc.1"
   dependencies:
     "@standard-schema/spec": "npm:^1.1.0"
     "@types/ws": "npm:^8.18.1"
@@ -557,19 +552,36 @@ __metadata:
     schemastery: "npm:^3.18.0"
     ws: "npm:^8.19.0"
   peerDependencies:
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/4cc424f6abc73e6b19d6b1d4880f3e83a4ac2cb4f96330a7321e3353fa013cb6247004372009f5cee62de8fbd832bc69937f5ee5927f267fd56a1f5c5fa374bf
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/7aba749da6b5799e2abf274b819bacd37c2e311e42222477320e378701989bfa203b4e9145996fff5f0a292b97581770a9d604ce28892cfd63506b5c4d58d9dd
   languageName: node
   linkType: hard
 
-"@cordisjs/timer@npm:^2.0.0-rc.0":
-  version: 2.0.0-rc.0
-  resolution: "@cordisjs/timer@npm:2.0.0-rc.0"
+"@cordisjs/spec@npm:^1.0.0-rc.0":
+  version: 1.0.0-rc.0
+  resolution: "@cordisjs/spec@npm:1.0.0-rc.0"
+  dependencies:
+    "@standard-schema/spec": "npm:^1.1.0"
+    cosmokit: "npm:^1.8.1"
+  peerDependencies:
+    "@cordisjs/fs": ^2.0.0-rc.2
+    cordis: ^4.0.0-rc.15
+    node-addon-require-builtin: ^0.1.0
+  peerDependenciesMeta:
+    node-addon-require-builtin:
+      optional: true
+  checksum: 10c0/b39942914e46a0cc1a052bd6d13f552171db460515437b18115bb7704368fc187c817a236ec4cd2ddc5e31b24f53f487e8d426a2d2c0a0bfbce083fed3e11d43
+  languageName: node
+  linkType: hard
+
+"@cordisjs/timer@npm:^2.0.0-rc.1":
+  version: 2.0.0-rc.1
+  resolution: "@cordisjs/timer@npm:2.0.0-rc.1"
   dependencies:
     cosmokit: "npm:^1.8.1"
   peerDependencies:
-    cordis: ^4.0.0-rc.14
-  checksum: 10c0/1f91dc9fbcb91e87ee62e0816c0fbc5900bf6c965389307625ed073bbba3e94f1cb3c2213701b4970e5a423c6675bc1c5ce4a35b819384ff81b0fe680e725199
+    cordis: ^4.0.0-rc.15
+  checksum: 10c0/3ed3e848b6630e7a9782c0e3de57e3bf9357771f2184f8e1c0b9acb16e713f34e4762316c4e0f30e828f52a03ba648d2d9c5bea64833433afa56541a3898d360
   languageName: node
   linkType: hard
 
@@ -626,13 +638,13 @@ __metadata:
     "@cordisjs/client": "npm:0.10.0"
     "@cordisjs/codec": "npm:^0.1.0"
     "@cordisjs/fetch-file": "npm:^1.0.3"
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
-    "@cordisjs/hmr": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
-    "@cordisjs/logger-console": "npm:^1.0.2"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
+    "@cordisjs/hmr": "npm:^2.0.0-rc.2"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
     "@cordisjs/muon": "npm:^0.2.2"
-    "@cordisjs/server": "npm:^2.0.0-rc.0"
-    cordis: "npm:^4.0.0-rc.14"
+    "@cordisjs/server": "npm:^2.0.0-rc.1"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     es-module-lexer: "npm:^3.0.4"
     open: "npm:^11.0.4"
@@ -641,7 +653,7 @@ __metadata:
     vite: "npm:^7.3.2"
   peerDependencies:
     "@cordisjs/client": 0.10.0
-    cordis: ^4.0.0-rc.14
+    cordis: ^4.0.0-rc.15
   peerDependenciesMeta:
     "@cordisjs/client":
       optional: true
@@ -1770,20 +1782,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@root/cordis-webui@workspace:."
   dependencies:
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
     "@cordisjs/fs-node": "npm:^1.0.0-rc.0"
-    "@cordisjs/http": "npm:^2.0.0-rc.0"
-    "@cordisjs/include": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
-    "@cordisjs/logger-console": "npm:^1.0.2"
+    "@cordisjs/http": "npm:^2.0.0-rc.1"
+    "@cordisjs/include": "npm:^2.0.0-rc.2"
+    "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
     "@cordisjs/oxlint-config": "npm:^1.0.0"
-    "@cordisjs/server": "npm:^2.0.0-rc.0"
-    "@cordisjs/timer": "npm:^2.0.0-rc.0"
+    "@cordisjs/server": "npm:^2.0.0-rc.1"
+    "@cordisjs/spec": "npm:^1.0.0-rc.0"
+    "@cordisjs/timer": "npm:^2.0.0-rc.1"
     "@cordisjs/unyaml": "npm:^3.0.0"
     "@types/node": "npm:^25.3.5"
     "@vitest/coverage-v8": "npm:^4.1.5"
     "@vue/test-utils": "npm:^2.5.1"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     esbuild: "npm:^0.28.0"
     happy-dom: "npm:^21.0.4"
     oxlint: "npm:^1.93.0"
@@ -1792,10 +1804,10 @@ __metadata:
     typescript: "npm:^5.9.3"
     vite: "npm:^7.3.2"
     vitest: "npm:^4.1.5"
-    yakumo: "npm:^4.0.0"
-    yakumo-esbuild: "npm:^4.0.0"
-    yakumo-tsc: "npm:^4.0.0"
-    yakumo-vitest: "npm:^2.0.0"
+    yakumo: "npm:^5.0.0"
+    yakumo-esbuild: "npm:^5.0.0"
+    yakumo-tsc: "npm:^5.0.0"
+    yakumo-vitest: "npm:^3.0.0"
   languageName: unknown
   linkType: soft
 
@@ -2824,17 +2836,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cordis@npm:^4.0.0-rc.14":
-  version: 4.0.0-rc.14
-  resolution: "cordis@npm:4.0.0-rc.14"
+"cordis@npm:^4.0.0-rc.15":
+  version: 4.0.0-rc.15
+  resolution: "cordis@npm:4.0.0-rc.15"
   dependencies:
     "@standard-schema/spec": "npm:^1.1.0"
     cosmokit: "npm:^1.8.1"
   peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.1
+    "@cordisjs/fs": ^2.0.0-rc.2
     "@cordisjs/fs-node": ^1.0.0-rc.0
-    "@cordisjs/include": ^2.0.0-rc.1
-    "@cordisjs/loader": ^1.0.0-rc.11
+    "@cordisjs/include": ^2.0.0-rc.2
+    "@cordisjs/spec": ^1.0.0-rc.0
   peerDependenciesMeta:
     "@cordisjs/fs":
       optional: true
@@ -2842,11 +2854,11 @@ __metadata:
       optional: true
     "@cordisjs/include":
       optional: true
-    "@cordisjs/loader":
+    "@cordisjs/spec":
       optional: true
   bin:
     cordis: bin.js
-  checksum: 10c0/c12248e32ad26fc76f87a6bbfe1ab3a33c1405b6f09b05f9dec34454d1446f817a63435bae5a1b776b9d46c0e3c7908fe9814a90ae6ab31055c71b9e5b87af71
+  checksum: 10c0/a66901721f4db56dff4cdfbf00cbac54b09e2eae2d33a1d1b539db93c948d37773b2cd427667a6201028317fefaaf653229e91e48b81dd6b650f6685c39fb8a7
   languageName: node
   linkType: hard
 
@@ -5710,9 +5722,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yakumo-esbuild@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "yakumo-esbuild@npm:4.0.0"
+"yakumo-esbuild@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "yakumo-esbuild@npm:5.0.0"
   dependencies:
     dumble: "npm:^0.2.3"
     schemastery: "npm:^3.18.0"
@@ -5720,51 +5732,50 @@ __metadata:
   peerDependencies:
     esbuild: "*"
     typescript: "*"
-    yakumo: ^4.0.0
-  checksum: 10c0/9f64e446cfd30bb6e304ab8154937452ac3b9ca6f9320400404ece2eebca89f4cde4420065af0856907eb1fce68d107c8200c7d40b309fb6f886f4032f57d358
+    yakumo: ^5.0.0
+  checksum: 10c0/2b98e58975aa8372b363ebd0e6ffd213076feced371b73008ec4c3471dcce6d0e9514e9a42ed2db4651a18d780189197f9a73b1d591f1affa87f0750d0a3736a
   languageName: node
   linkType: hard
 
-"yakumo-tsc@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "yakumo-tsc@npm:4.0.0"
+"yakumo-tsc@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "yakumo-tsc@npm:5.0.0"
   dependencies:
     atsc: "npm:^2.1.0"
     dtsc: "npm:^3.1.0"
     tsconfig-utils: "npm:^4.2.0"
   peerDependencies:
     typescript: "*"
-    yakumo: ^4.0.0
-  checksum: 10c0/c473f20848d962a91a0c7659801a91fd372db5d7802ed82fc8114414bf1904e6a5a2a2fad23d7c0a0e7b99322713175521a41ff73b5b99e2a99c082f7cafb842
+    yakumo: ^5.0.0
+  checksum: 10c0/8fe866f22f45919ff24f482491c35741f388cd86cd4066b1afef5cf9ef8a8d6e26216abdbad3d247c36bcb3d99a109140cab56e097e03181e795d3c97066755f
   languageName: node
   linkType: hard
 
-"yakumo-vitest@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "yakumo-vitest@npm:2.0.0"
+"yakumo-vitest@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "yakumo-vitest@npm:3.0.0"
   dependencies:
     globby: "npm:^14.1.0"
     vite-tsconfig-paths: "npm:^6.1.1"
   peerDependencies:
     vite: ^6 || ^7
     vitest: ^4
-    yakumo: ^4.0.0
-  checksum: 10c0/bd434b39d57fe23258a34f7fc86f9a2f52013053fb6865b83d529a4bf0d521c830034b6807ed14a24d4f125e3fce359d21cc43c6f433a7ca11ea41f69fbe373b
+    yakumo: ^5.0.0
+  checksum: 10c0/9c374a6d7a9c9c93dc71a1dd8447599cd06a0361b2aaa1f1c9c8b6ab2b506c9de82835dd3958fbac7df5200af7f397348557242425127f7756bef3ffa3ebe63a
   languageName: node
   linkType: hard
 
-"yakumo@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "yakumo@npm:4.0.0"
+"yakumo@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "yakumo@npm:5.0.0"
   dependencies:
-    "@cordisjs/cli": "npm:^5.0.0-rc.0"
-    "@cordisjs/fs": "npm:^2.0.0-rc.1"
+    "@cordisjs/cli": "npm:^5.0.0-rc.1"
+    "@cordisjs/fs": "npm:^2.0.0-rc.2"
     "@cordisjs/fs-node": "npm:^1.0.0-rc.0"
-    "@cordisjs/include": "npm:^2.0.0-rc.1"
-    "@cordisjs/loader": "npm:^1.0.0-rc.11"
+    "@cordisjs/include": "npm:^2.0.0-rc.2"
     "@npm/types": "npm:^2.1.0"
     "@yarnpkg/parsers": "npm:^3.1.0"
-    cordis: "npm:^4.0.0-rc.14"
+    cordis: "npm:^4.0.0-rc.15"
     cosmokit: "npm:^1.8.1"
     detect-indent: "npm:^7.0.2"
     globby: "npm:^14.1.0"
@@ -5777,7 +5788,7 @@ __metadata:
     yaml: "npm:^2.9.1"
   bin:
     yakumo: lib/cli.js
-  checksum: 10c0/9d906da052b537ea3632074ab05cd87d8dbc05a4eee4f0b3c1cef010887848ace4aec82e3f7b2c5242ab90a685096682f217aacb13aaa72879e47f6aa42847bc
+  checksum: 10c0/3cd4d3e2f52da0444a52baca6b461e4de7d41616290c0e6a6ee6c34a654a789c75aecbea1df89fb24eff7aec54185412536decc449d95fe23ae11a79acc8fa03
   languageName: node
   linkType: hard
 

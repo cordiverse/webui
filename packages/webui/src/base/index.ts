@@ -9,6 +9,7 @@ import type { RpcRequest, RpcStep } from '../../shared/index.d.ts'
 
 export * from './client.ts'
 export * from './entry.ts'
+export * from './spec.ts'
 export * from './types.ts'
 
 /** A failure of a call, whose `code` is sent to the client. */

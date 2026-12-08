@@ -55,13 +55,13 @@
   },
   "peerDependencies": {
     "@cordisjs/webui": "^0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "devDependencies": {
     "@cordisjs/client": "^0.10.0",
     "@cordisjs/loader-webui": "^0.12.0",
     "@cordisjs/webui": "^0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "dependencies": {
     "@cordisjs/element": "^0.3.0",

@@ -9,10 +9,10 @@
 
 <script lang="ts" setup>
 
-import { EffectMeta } from 'cordis'
+import { EffectMetadata } from 'cordis'
 
 defineProps<{
-  effects: EffectMeta[]
+  effects: EffectMetadata[]
 }>()
 
 </script>

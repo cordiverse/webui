@@ -81,18 +81,19 @@ describe('remote', () => {
     await sync(entry)
     let rpc!: EntryRpc<any, E>
     let runs = 0
-    const fiber = await harness.loadEntry(entry.id, {
+    const fiber = harness.loadEntry(entry.id, {
       inject,
       apply: (ctx: Context, config: EntryRpc) => {
         rpc = config
         runs++
       },
     } as any)
+    await fiber
     return { entry, fiber, rpc: () => rpc, runs: () => runs }
   }
 
   async function setupCounter() {
-    await harness.ctx.plugin(Counter)
+    await harness.ctx.use(Counter)
     const { rpc } = await setup({ counter: harness.ctx.counter })
     // a remote expression is a thenable, so it is not the result of an async function
     return { counter: rpc().remote.counter }
@@ -182,7 +183,7 @@ describe('remote', () => {
   })
 
   it('rejects a missing entry or member', async () => {
-    await harness.ctx.plugin(Counter)
+    await harness.ctx.use(Counter)
     const { entry } = await setup(Object.assign(Object.create({ inherited() {} }), { counter: harness.ctx.counter }))
     const { rpc } = harness.ctx.client
     await expect(rpc.request('absent', ['counter'])).rejects.toMatchObject({ code: 'entry-unavailable' })
@@ -225,8 +226,11 @@ describe('remote', () => {
     }
     const fibers: Fiber[] = []
     for (const scope of [harness.ctx.isolate('counter'), harness.ctx.isolate('counter')]) {
-      await scope.plugin(Counter)
-      fibers.push(await scope.plugin(expose))
+      await scope.use(Counter)
+      // awaiting a fiber resolves to the instance of its component, not the fiber
+      const fiber = scope.use(expose)
+      await fiber
+      fibers.push(fiber)
     }
     const { entries } = harness.ctx.client.loader
     await until(() => Object.keys(entries).length === 2)
@@ -271,8 +275,9 @@ describe('remote', () => {
   })
 
   it('does not send an expression while a dependency of the plugin is withdrawn', async () => {
-    const provide = () => harness.ctx.plugin((ctx: Context) => ctx.provide('dep', {}))
-    let dep = await provide()
+    const provide = () => harness.ctx.use((ctx: Context) => ctx.provide('dep', {}))
+    let dep = provide()
+    await dep
     const { rpc, runs } = await setup({ ping: () => 'pong' }, ['dep'])
     await until(() => runs() === 1)
     expect(await rpc().remote.ping()).toBe('pong')
@@ -282,7 +287,8 @@ describe('remote', () => {
     await expect(rpc().remote.ping().then()).rejects.toThrow(/inactive plugin/)
     expect(request).not.toHaveBeenCalled()
 
-    dep = await provide()
+    dep = provide()
+    await dep
     await until(() => runs() === 2)
     expect(await rpc().remote.ping()).toBe('pong')
   })

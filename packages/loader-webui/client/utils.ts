@@ -5,7 +5,9 @@ import { EntryData } from '../src'
 export function getStatusClass(entry: EntryData) {
   switch (entry?.state) {
     case FiberState.PENDING: return 'pending'
-    case FiberState.LOADING: return 'loading'
+    // an updating fiber keeps providing its services while the new config is applied
+    case FiberState.LOADING:
+    case FiberState.UPDATING: return 'loading'
     case FiberState.ACTIVE: return 'active'
     case FiberState.FAILED: return 'failed'
     case FiberState.DISPOSED: return 'disposed'

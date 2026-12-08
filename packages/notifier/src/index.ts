@@ -1,6 +1,7 @@
 import { Context, Service } from 'cordis'
 import { Dict, isNullable, remove } from 'cosmokit'
 import { Fragment, h, isElement, toElementArray, transform } from '@cordisjs/element'
+import { locate } from '@cordisjs/webui'
 import type { Entry } from '@cordisjs/webui'
 
 declare module 'cordis' {
@@ -66,7 +67,7 @@ export class Notifier {
     return {
       ...this.options,
       content: this.options.content.join(''),
-      entryId: this.ctx.get('loader')?.locate(),
+      entryId: locate(this.ctx),
     }
   }
 }

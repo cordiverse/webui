@@ -8,8 +8,7 @@ import { createSocketBridge, SocketBridge } from '@cordisjs/webui'
 
 /**
  * Test subclass that skips the loader-socket plumbing and takes the socket
- * directly via config — real OnlineWebUI reads the socket off `ctx.loader`,
- * which would require a full loader bootstrap.
+ * directly via config, without the bootstrap of the worker.
  */
 class TestOnlineWebUI extends OnlineWebUI {
   public _testSocket: SocketBridge['server']

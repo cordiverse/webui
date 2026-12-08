@@ -1,6 +1,6 @@
 /**
  * Worker entry. Hosts the server half of cordis-online: a fresh cordis
- * `Context`, the browser-flavoured `Loader`, and `OnlineWebUI` — same plugin
+ * `Context`, the browser importer of `@cordisjs/spec`, and `OnlineWebUI` — same plugin
  * tree as the prod-cordis Node deployment, just running in a dedicated
  * Worker instead of a Node process.
  *
@@ -14,17 +14,21 @@
  *
  *   1. polyfills (process / global etc.)
  *   2. await `init` envelope from main → port + bootConfig
- *   3. build Context, plug LoggerConsole + BrowserLoader + OnlineWebUI
+ *   3. build Context, install the importer, plug LoggerConsole + OnlineWebUI
  *   4. socket.__open() — flush any buffered `entry:init`
- *   5. if `bootConfig.instanceId` is set, ask the loader to load
- *      `cordis.yml` from that instance's OPFS directory.
+ *   5. if `bootConfig.instanceId` is set, include `cordis.yml` from that
+ *      instance's OPFS directory.
+ *
+ * TODO: `@cordisjs/include` requires the `std:fs` service of `@cordisjs/fs` 2.x,
+ * which the worker does not provide yet.
  */
 
 import '../polyfills.ts'
 import { Context } from 'cordis'
 import LoggerConsole from '@cordisjs/logger-console'
 import { acceptWorkerSocketBridge } from '../socket.ts'
-import { BrowserLoader } from './loader.ts'
+import Include from '@cordisjs/include'
+import { installImporter } from './loader.ts'
 import { OnlineWebUI } from './online-webui.ts'
 
 async function boot() {
@@ -38,9 +42,9 @@ async function boot() {
   // for the same baseUrl reasoning.
   ctx.baseUrl = 'file:///'
 
-  await ctx.plugin(LoggerConsole)
-  await ctx.plugin(BrowserLoader)
-  await ctx.plugin(OnlineWebUI, { socket })
+  installImporter()
+  await ctx.use(LoggerConsole)
+  await ctx.use(OnlineWebUI, { socket })
 
   // Flush server → main now that all plugins have registered. `WebUI.accept`
   // sent `entry:init` synchronously while the socket was still CONNECTING;
@@ -49,19 +53,15 @@ async function boot() {
 
   if (instanceId) {
     ctx.baseUrl = `file://${instancesRoot}/${instanceId}/`
-    // `EntryTree` snapshots its parent's baseUrl at plug-time, and the
-    // root loader plugged before the instance was selected, so its
-    // snapshot is still `file:///`. Pass an absolute path here to dodge
-    // the stale snapshot — same trick the old main-thread bootstrap used.
-    await ctx.loader.create({
-      name: '@cordisjs/include',
-      config: {
+    // an absolute path, which does not depend on the base URL at the time of plugging
+    try {
+      await ctx.use(Include, {
         path: `${instancesRoot}/${instanceId}/cordis.yml`,
-        enableLogs: true,
-      },
-    }).catch((e: any) => {
+        logger: true,
+      })
+    } catch (e) {
       console.error('[online/worker] failed to load instance config:', e)
-    })
+    }
   }
 }
 

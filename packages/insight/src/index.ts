@@ -2,7 +2,7 @@ import { Component, Context, Fiber } from 'cordis'
 import { camelize, capitalize } from 'cosmokit'
 import type {} from '@cordisjs/timer'
 import type {} from '@cordisjs/webui'
-import type { Entry } from '@cordisjs/loader'
+import type { Spec } from '@cordisjs/spec'
 import type { Link, Node, State } from '../shared/index.d.ts'
 import z from 'schemastery'
 import assert from 'node:assert'
@@ -16,6 +16,8 @@ function getName(component: Component) {
   if (!component.name || component.name === 'apply') return 'Anonymous'
   return format(component.name)
 }
+
+const kGroup = Symbol.for('cordis.group')
 
 export const name = 'insight'
 
@@ -41,7 +43,7 @@ export function apply(ctx: Context) {
       d.edges = next.edges
     })
   }, 0)
-  ctx.on('internal/plugin', update)
+  ctx.on('internal/fiber', update)
   ctx.on('internal/replace', update)
   ctx.on('internal/service', update)
   ctx.on('internal/status', update)
@@ -51,25 +53,27 @@ export function apply(ctx: Context) {
     const edges: Link[] = []
 
     const services = {} as Record<number, string[]>
-    for (const [name, { type }] of Object.entries(ctx.reflect.props)) {
-      if (type !== 'service') continue
-      const key = ctx[Context.isolate][name]
+    // `store` is keyed by isolation symbols; only the impls visible from the root realm are listed
+    for (const key of Object.getOwnPropertySymbols(ctx.reflect.store)) {
       const impl = ctx.reflect.store[key]
-      const { uid } = impl?.ctx.fiber ?? {}
+      if (ctx[Context.isolate][impl.name] !== key) continue
+      const { uid } = impl.ctx.fiber
       if (!uid) continue
-      (services[uid] ??= []).push(name)
+      (services[uid] ??= []).push(impl.name)
     }
 
     function addNode(fiber: Fiber) {
       const { uid, state, runtime } = fiber
-      // read through the symbol, so that the loader is not required at runtime
-      const entry: Entry | undefined = fiber.ctx[Symbol.for('cordis.entry') as typeof Entry.key]
+      // read through the symbols, so that `@cordisjs/spec` and `@cordisjs/group` are not required at runtime;
+      // the descendants of a spec fiber inherit its `Spec`, which is only reported on the spec fiber itself
+      const spec: Spec | undefined = fiber.ctx[Symbol.for('cordis.spec') as typeof Spec.key]
       assert(uid !== null)
-      const isGroup = !!runtime?.callback?.[Symbol.for('cordis.group')]
+      const group = fiber.ctx[kGroup]
+      const isGroup = !!group && group !== fiber.parent[kGroup]
       const isRoot = uid === 0
       const name = getName(runtime?.callback!)
       const node = { uid, name, state, isGroup, isRoot, services: services[uid!] }
-      if (entry) node.name += ` [${entry.options.id}]`
+      if (spec?.ctx.fiber === fiber && spec.config.id) node.name += ` [${spec.config.id}]`
       nodes.push(node)
     }
 

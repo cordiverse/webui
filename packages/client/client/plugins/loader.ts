@@ -1,5 +1,5 @@
 import { Ref, ref, shallowReactive } from 'vue'
-import { Context, Fiber, Service } from 'cordis'
+import { Component, Context, Fiber, Service } from 'cordis'
 import { defineProperty, Dict } from 'cosmokit'
 import { apply, DeltaState } from '@cordisjs/muon'
 import { createRemote } from './rpc'
@@ -32,8 +32,6 @@ export function unwrapExports(module: any) {
   return module?.default || module
 }
 
-type LoaderFactory = (ctx: Context, url: string) => Promise<Fiber>
-
 /** Apply a plugin of the entry of `ctx`, with an {@link EntryRpc} as its config. */
 export function applyEntry(ctx: Context, plugin: any) {
   const $entry = ctx.$entry!
@@ -44,34 +42,36 @@ export function applyEntry(ctx: Context, plugin: any) {
   return fiber
 }
 
-function jsLoader(ctx: Context, exports: {}) {
-  return applyEntry(ctx, unwrapExports(exports))
+/** Import the module at `url`, and apply its plugin to the entry of `ctx`. */
+async function jsLoader(ctx: Context, url: string) {
+  const exports = await import(/* @vite-ignore */ url)
+  // the fiber of this loader has been disposed during the import
+  if (!ctx.fiber.isRunning) return
+  // awaiting the fiber resolves to the instance of a class plugin, which is not a valid effect
+  await applyEntry(ctx, unwrapExports(exports))
 }
 
-function cssLoader(ctx: Context, link: HTMLLinkElement) {
+/** Add the stylesheet at `url` to the document while the fiber of this loader is active. */
+function cssLoader(ctx: Context, url: string) {
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = url
   ctx.effect(() => {
     document.head.appendChild(link)
     return () => {
       document.head.removeChild(link)
     }
   }, 'Node.appendChild')
-  return new Promise((resolve, reject) => {
-    link.onload = resolve
+  return new Promise<void>((resolve, reject) => {
+    link.onload = () => resolve()
     link.onerror = reject
   })
 }
 
-const loaders: Dict<LoaderFactory> = {
-  async [`.css`](ctx, url) {
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = url
-    return ctx.use(cssLoader, link as any)
-  },
-  async [``](ctx, url) {
-    const exports = await import(/* @vite-ignore */ url)
-    return ctx.use(jsLoader, exports)
-  },
+/** The loader of a file, by the extension of its URL; `''` matches every URL. */
+const loaders: Dict<Component<string>> = {
+  [`.css`]: cssLoader,
+  [``]: jsLoader,
 }
 
 export interface LoadState {
@@ -208,16 +208,20 @@ export default class LoaderService {
           const ctx = this.ctx.extend({ $entry })
           const pending = files.filter((url) => !$entry!.fibers[url])
           const task = Promise.all(pending.map(async (url) => {
-            for (const ext in loaders) {
-              if (!url.endsWith(ext)) continue
-              try {
-                ctx.$entry!.fibers[url] = await loaders[ext](ctx, url)
-              } catch (e) {
-                console.error(`[loader] failed to load ${url}:`, e)
-              }
-              return
+            const ext = Object.keys(loaders).find(ext => url.endsWith(ext))
+            if (ext === undefined) return console.error(`No loader found for ${url}`)
+            // registered before the file is fetched, so that a later `entry:init`
+            // neither loads the file again nor misses the fiber when it disposes it
+            const fiber = ctx.use(loaders[ext], url)
+            $entry!.fibers[url] = fiber
+            try {
+              await fiber
+            } catch (e) {
+              console.error(`[loader] failed to load ${url}:`, e)
+              // a failed file is loaded again by the next `entry:init` that lists it
+              if ($entry!.fibers[url] === fiber) delete $entry!.fibers[url]
+              fiber.dispose()
             }
-            console.error(`No loader found for ${url}`)
           }))
           this._bumpPending(+1)
           // Decrement BEFORE touching $entry.done.value so that a downstream

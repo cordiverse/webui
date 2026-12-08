@@ -50,12 +50,12 @@ export async function bootstrapMain(opts: BootstrapOptions = {}) {
   ctx.baseUrl = 'file:///'
 
   // 2.
-  ctx.plugin(home)
-  ctx.plugin(layout)
-  ctx.plugin(settings)
-  ctx.plugin(status)
-  ctx.plugin(styles)
-  ctx.plugin(theme)
+  ctx.use(home)
+  ctx.use(layout)
+  ctx.use(settings)
+  ctx.use(status)
+  ctx.use(styles)
+  ctx.use(theme)
 
   // 3. May `location.reload()` via `activate()` when `?share=` is set —
   //    in that case nothing below runs.
@@ -80,7 +80,7 @@ export async function bootstrapMain(opts: BootstrapOptions = {}) {
   // 6. Plug client-side instance picker AFTER connect() so the router's
   //    state machine sees the freshly registered pages on its first
   //    navigation pass.
-  await ctx.plugin(instancesPlugin)
+  await ctx.use(instancesPlugin)
 
   // 7.
   ctx.client.mount(opts.mount ?? '#app')

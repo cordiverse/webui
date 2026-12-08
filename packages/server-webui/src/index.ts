@@ -1,7 +1,7 @@
 import { Context } from 'cordis'
 import type Server from '@cordisjs/server'
 import type {} from '@cordisjs/timer'
-import type {} from '@cordisjs/webui'
+import { locate } from '@cordisjs/webui'
 import z from 'schemastery'
 
 export interface ServerRoute {
@@ -68,7 +68,7 @@ function stringifyPath(path: string | RegExp) {
 function resolvePlugin(ctx: Context, route: any): string | undefined {
   const fiber = route.fiber
   if (!fiber) return
-  return ctx.get('loader')?.locate(fiber) ?? undefined
+  return locate(fiber.ctx)
 }
 
 export function apply(ctx: Context, config: Config) {
@@ -184,7 +184,7 @@ export function apply(ctx: Context, config: Config) {
     })
   }, 0)
 
-  ctx.on('internal/plugin', refreshRoutes)
+  ctx.on('internal/fiber', refreshRoutes)
 
   function pushRequest(req: ServerRequest) {
     entry.mutate((d) => {

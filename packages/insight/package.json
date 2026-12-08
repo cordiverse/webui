@@ -43,16 +43,17 @@
     }
   },
   "peerDependencies": {
-    "@cordisjs/timer": "^2.0.0-rc.0",
+    "@cordisjs/timer": "^2.0.0-rc.1",
     "@cordisjs/webui": "^0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "devDependencies": {
     "@cordisjs/client": "^0.10.0",
-    "@cordisjs/timer": "^2.0.0-rc.0",
+    "@cordisjs/spec": "^1.0.0-rc.0",
+    "@cordisjs/timer": "^2.0.0-rc.1",
     "@cordisjs/webui": "^0.10.0",
     "@types/d3-force": "^3.0.10",
-    "cordis": "^4.0.0-rc.14",
+    "cordis": "^4.0.0-rc.15",
     "d3-force": "^3.0.1"
   },
   "dependencies": {

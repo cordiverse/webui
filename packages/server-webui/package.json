@@ -51,16 +51,16 @@
     }
   },
   "peerDependencies": {
-    "@cordisjs/server": "^2.0.0-rc.0",
+    "@cordisjs/server": "^2.0.0-rc.1",
     "@cordisjs/webui": "^0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "devDependencies": {
     "@cordisjs/client": "^0.10.0",
-    "@cordisjs/logger-console": "^1.0.2",
-    "@cordisjs/server": "^2.0.0-rc.0",
+    "@cordisjs/logger-console": "^2.0.0-rc.0",
+    "@cordisjs/server": "^2.0.0-rc.1",
     "@cordisjs/webui": "^0.10.0",
-    "cordis": "^4.0.0-rc.14"
+    "cordis": "^4.0.0-rc.15"
   },
   "dependencies": {
     "cosmokit": "^1.8.1",

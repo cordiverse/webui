@@ -1,5 +1,4 @@
 import { Context, Fiber, Service } from 'cordis'
-import type {} from '@cordisjs/loader'
 import type * as shared from '@cordisjs/webui/shared'
 import type { EntryRpc } from './plugins/loader'
 import { inject, InjectionKey, markRaw, onScopeDispose, Ref, ref } from 'vue'

@@ -2,7 +2,7 @@ import { describe, it, beforeAll, afterAll, expect } from 'vitest'
 import { Context } from 'cordis'
 import Fs from '@cordisjs/fs'
 import NodeFs from '@cordisjs/fs-node'
-import Loader from '@cordisjs/loader'
+import Include from '@cordisjs/include'
 import { WebSocket } from 'ws'
 import { decode, encode } from '@cordisjs/codec'
 import { pathToFileURL } from 'node:url'
@@ -34,11 +34,7 @@ async function bootCordis(cwd: string): Promise<Context> {
   const ctx = new Context()
   await ctx.use(Fs, { baseUrl: pathToFileURL(cwd + '/').href })
   await ctx.use(NodeFs)
-  await (ctx as any).use(Loader)
-  await (ctx as any).loader.create({
-    name: '@cordisjs/include',
-    config: { path: './cordis.yml' },
-  })
+  await ctx.use(Include, { path: './cordis.yml' })
   await waitFor(() => (ctx as any).webui && (ctx as any).market && (ctx as any).installer, 60_000)
   return ctx
 }

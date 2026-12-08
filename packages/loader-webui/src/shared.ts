@@ -1,4 +1,4 @@
-import { Component, Context, EffectMeta, FiberState, Inject, Service } from 'cordis'
+import { Component, Context, EffectMetadata, FiberState, Inject, Service } from 'cordis'
 import { readFile } from 'node:fs/promises'
 import { Dict, pick } from 'cosmokit'
 import { Entry, EntryOptions, EntryTree } from '@cordisjs/loader'
@@ -43,7 +43,7 @@ export interface EvalResult {
 export interface EntryData extends EntryOptions, Required<EntryLocation> {
   isGroup?: boolean
   state?: FiberState
-  effects?: EffectMeta[]
+  effects?: EffectMetadata[]
 }
 
 export interface Provider {
@@ -264,7 +264,7 @@ export abstract class Manager extends Service {
       })
     }, 0))
 
-    this.ctx.on('internal/plugin', (fiber) => {
+    this.ctx.on('internal/fiber', (fiber) => {
       const name = this.plugins.get(fiber.runtime!.callback)
       if (!name || !this.packages[name].runtime) return
       this.flushPackage(name)

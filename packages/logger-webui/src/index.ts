@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import type {} from '@cordisjs/webui'
+import { locate } from '@cordisjs/webui'
 import type {} from '@cordisjs/timer'
 import type {} from '@cordisjs/fs'
 import z from 'schemastery'
@@ -151,7 +151,7 @@ export async function* apply(ctx: Context, config: Config) {
     colors: 3,
     export: (message: Message) => {
       const fiber = message.fiber?.deref()
-      const entryId = fiber ? ctx.get('loader')?.locate(fiber) : undefined
+      const entryId = fiber ? locate(fiber.ctx) : undefined
       if (entryId) message.entryId = entryId
 
       const body = Logger.format(exporter, message)
@@ -181,7 +181,8 @@ export async function* apply(ctx: Context, config: Config) {
 
   ctx.logger.exporter(exporter)
 
-  for (const message of ctx.logger.buffer || []) {
+  // `buffer` of the logger service is private since cordis 4.0.0-rc.15
+  for (const message of ctx.logger['buffer'] || []) {
     exporter.export!(message)
   }
 }

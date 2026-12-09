@@ -75,6 +75,8 @@ export abstract class WebUI extends Service {
 
   public version!: string
 
+  private watch = false
+
   readonly entries: Dict<Entry> = Object.create(null)
   readonly listeners: Dict<(args?: any) => any> = Object.create(null)
   readonly clients: Dict<Client> = Object.create(null)
@@ -127,9 +129,6 @@ export abstract class WebUI extends Service {
 
   abstract getEntryFiles(entry: Entry): string[]
   abstract resolveManifestUrl(files: Entry.Files): string | undefined
-
-  /** Reload the manifest of `entry` when its file changes. Called once the entry is initialized. */
-  watchManifest(entry: Entry) {}
 
   addEntry<S extends object = never, E extends object = never>(options: Entry.Options<S, E>) {
     return new Entry<S, E>(this.ctx, options)

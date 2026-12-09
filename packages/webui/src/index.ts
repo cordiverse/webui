@@ -2,7 +2,6 @@ import { Context, Inject, Service } from 'cordis'
 import { Dict, Time } from 'cosmokit'
 import type {} from '@cordisjs/server'
 import type {} from '@cordisjs/fs'
-import type {} from '@cordisjs/hmr'
 import type { FileSystemServeOptions, ViteDevServer, Logger as ViteLogger } from 'vite'
 import { extname, join, relative, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
@@ -73,6 +72,7 @@ class NodeWebUI extends WebUI {
 
   constructor(public ctx: Context, public config: NodeWebUI.Config) {
     super(ctx)
+    this.watch = config.watch
 
     ctx.on('webui/connection', () => {
       const loader = ctx.get('loader')
@@ -134,19 +134,6 @@ class NodeWebUI extends WebUI {
           return `${this.config.uiPath}/-/v1/modules/${entry.manifest!.path}/${chunk.file}`
         }
       })
-  }
-
-  watchManifest(entry: Entry) {
-    const { url } = entry.manifest!
-    const hmr = this.ctx.get('std:hmr')
-    const fs = entry.ctx.get('std:fs')
-    // `config` of `std:hmr` is protected since cordis 4.0.0-rc.15
-    if (!url.startsWith('file:') || !hmr?.['config'].watch.enabled || !fs) return
-    fs.watch(url).on('change', () => {
-      const path = relative(hmr.baseDir, fileURLToPath(url))
-      this.ctx.logger('hmr').info('reload webui entry manifest at %C', path)
-      entry.refreshManifest()
-    })
   }
 
   resolveManifestUrl(files: Entry.Files): string | undefined {
@@ -485,6 +472,7 @@ namespace NodeWebUI {
   export interface Config {
     uiPath: string
     devMode: boolean
+    watch: boolean
     cacheDir?: string
     open?: boolean
     head?: Head[]
@@ -505,6 +493,7 @@ namespace NodeWebUI {
         interval: z.number().default(Time.second * 30).description('The time without incoming messages after which the client sends a ping, in milliseconds.'),
         timeout: z.number().default(Time.minute).description('The time without incoming messages after which the client closes the connection and reconnects, in milliseconds.'),
       }).description('The heartbeat of the WebSocket connection.'),
+      watch: z.boolean().default(true).description('Reload the manifest of an entry when its file changes, so that a rebuilt client bundle takes effect without a restart.'),
       devMode: z.boolean().default(process.env.NODE_ENV === 'development').hidden(),
       cacheDir: z.string().default('cache/vite').hidden(),
       dev: Dev,

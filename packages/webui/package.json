@@ -54,6 +54,7 @@
   },
   "peerDependencies": {
     "@cordisjs/client": "0.10.0",
+    "@cordisjs/fs": "^2.0.0-rc.2",
     "cordis": "^4.0.0-rc.15"
   },
   "peerDependenciesMeta": {
@@ -64,7 +65,6 @@
   "devDependencies": {
     "@cordisjs/client": "0.10.0",
     "@cordisjs/fs": "^2.0.0-rc.2",
-    "@cordisjs/hmr": "^2.0.0-rc.2",
     "@cordisjs/logger-console": "^2.0.0-rc.0",
     "@cordisjs/server": "^2.0.0-rc.1",
     "@cordisjs/spec": "^1.0.0-rc.0",

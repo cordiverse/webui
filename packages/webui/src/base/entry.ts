@@ -1,4 +1,5 @@
 import { Context } from 'cordis'
+import type {} from '@cordisjs/fs'
 import type * as vite from 'vite'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
@@ -97,7 +98,18 @@ export class Entry<S extends object = any, E extends object = any> {
     if (this._disposed) return
     this.ctx.webui.entries[this.id] = this
     this._initialized = true
-    if (this.manifest) this.ctx.webui.watchManifest(this)
+    if (this.manifest && this.ctx.webui['watch']) {
+      const { url } = this.manifest
+      try {
+        this.ctx.std.fs.watch(url).on('change', () => {
+          this.ctx.logger('webui').info('reload webui entry manifest at %C', url)
+          this.refreshManifest()
+        })
+      } catch (e) {
+        // `fs.watch` throws when no provider serves the location
+        this.ctx.logger.warn(e)
+      }
+    }
     this._broadcast()
   }
 

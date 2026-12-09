@@ -15,17 +15,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/code-frame@npm:^7.29.0":
-  version: 7.29.7
-  resolution: "@babel/code-frame@npm:7.29.7"
-  dependencies:
-    "@babel/helper-validator-identifier": "npm:^7.29.7"
-    js-tokens: "npm:^4.0.0"
-    picocolors: "npm:^1.1.1"
-  checksum: 10c0/169fc2080169a40c1760155eaaaf739bcb882df0bec76a83adbda5493645bc17270a3434b8848c494b1933e96fe1d147370001e3cda09a39f43ae30f08ef2069
-  languageName: node
-  linkType: hard
-
 "@babel/helper-string-parser@npm:^7.29.15":
   version: 7.29.15
   resolution: "@babel/helper-string-parser@npm:7.29.15"
@@ -228,23 +217,6 @@ __metadata:
   peerDependencies:
     cordis: ^4.0.0-rc.15
   checksum: 10c0/1af853000a786203628c67ab68f39b349ff3ac6e780c2028cc0fc0654372f5832dd76ac009ad99fbb3c2412366fdc2b440fdd5528487893fdc8bf900822e4c20
-  languageName: node
-  linkType: hard
-
-"@cordisjs/hmr@npm:^2.0.0-rc.2":
-  version: 2.0.0-rc.2
-  resolution: "@cordisjs/hmr@npm:2.0.0-rc.2"
-  dependencies:
-    "@babel/code-frame": "npm:^7.29.0"
-    schemastery: "npm:^3.18.0"
-  peerDependencies:
-    "@cordisjs/fs": ^2.0.0-rc.2
-    cordis: ^4.0.0-rc.15
-    node-addon-require-builtin: ^0.1.0
-  peerDependenciesMeta:
-    node-addon-require-builtin:
-      optional: true
-  checksum: 10c0/9832220e7063f5aa5bf7e2b473c8ccc67446b8e92890710f968dfb08095847a1e9635be596fd2997f5262d8ce479962f0365ebcf6712a79e5450f3dd62ce389c
   languageName: node
   linkType: hard
 
@@ -639,7 +611,6 @@ __metadata:
     "@cordisjs/codec": "npm:^0.1.0"
     "@cordisjs/fetch-file": "npm:^1.0.3"
     "@cordisjs/fs": "npm:^2.0.0-rc.2"
-    "@cordisjs/hmr": "npm:^2.0.0-rc.2"
     "@cordisjs/logger-console": "npm:^2.0.0-rc.0"
     "@cordisjs/muon": "npm:^0.2.2"
     "@cordisjs/server": "npm:^2.0.0-rc.1"
@@ -653,6 +624,7 @@ __metadata:
     vite: "npm:^7.3.2"
   peerDependencies:
     "@cordisjs/client": 0.10.0
+    "@cordisjs/fs": ^2.0.0-rc.2
     cordis: ^4.0.0-rc.15
   peerDependenciesMeta:
     "@cordisjs/client":
@@ -3785,13 +3757,6 @@ __metadata:
   version: 10.0.1
   resolution: "js-tokens@npm:10.0.1"
   checksum: 10c0/230073df3de23af3f9b73c90a86c60bec90a4f270d950b7448c39e40f4c05d72e040983176c4cccc23a3ae6583443b4bce9a2f5ee04e19024284fb3f2d31fb2a
-  languageName: node
-  linkType: hard
-
-"js-tokens@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "js-tokens@npm:4.0.0"
-  checksum: 10c0/e248708d377aa058eacf2037b07ded847790e6de892bbad3dac0abba2e759cb9f121b00099a65195616badcb6eca8d14d975cb3e89eb1cfda644756402c8aeed
   languageName: node
   linkType: hard
 

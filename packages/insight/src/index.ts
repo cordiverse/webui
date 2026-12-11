@@ -17,8 +17,6 @@ function getName(component: Component) {
   return format(component.name)
 }
 
-const kGroup = Symbol.for('cordis.group')
-
 export const name = 'insight'
 
 export const inject = ['webui', 'std:timer']
@@ -64,15 +62,13 @@ export function apply(ctx: Context) {
 
     function addNode(fiber: Fiber) {
       const { uid, state, runtime } = fiber
-      // read through the symbols, so that `@cordisjs/spec` and `@cordisjs/group` are not required at runtime;
+      // read through the symbol, so that `@cordisjs/spec` is not required at runtime;
       // the descendants of a spec fiber inherit its `Spec`, which is only reported on the spec fiber itself
       const spec: Spec | undefined = fiber.ctx[Symbol.for('cordis.spec') as typeof Spec.key]
       assert(uid !== null)
-      const group = fiber.ctx[kGroup]
-      const isGroup = !!group && group !== fiber.parent[kGroup]
       const isRoot = uid === 0
       const name = getName(runtime?.callback!)
-      const node = { uid, name, state, isGroup, isRoot, services: services[uid!] }
+      const node = { uid, name, state, isRoot, services: services[uid!] }
       if (spec?.ctx.fiber === fiber && spec.config.id) node.name += ` [${spec.config.id}]`
       nodes.push(node)
     }

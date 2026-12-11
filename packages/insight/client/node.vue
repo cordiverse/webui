@@ -5,7 +5,7 @@
       :cx="node.x"
       :cy="node.y"
     />
-    <circle v-if="node.isGroup || node.isRoot"
+    <circle v-if="node.isRoot || node.name === 'Group'"
       :r="isActive ? 8 : 5"
       :cx="node.x"
       :cy="node.y"

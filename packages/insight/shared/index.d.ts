@@ -9,7 +9,6 @@ export interface Node {
   uid: number
   name: string
   state: FiberState
-  isGroup?: boolean
   isRoot?: boolean
   services?: string[]
 }
